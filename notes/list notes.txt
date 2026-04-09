@@ -1,0 +1,18 @@
+{
+    "customer_name": "John Jones",
+    "customer_address": "Main Street, LONDON",
+    "customer_phone": "07987654321",
+    "status": "preparing"
+    "products": [product_list[0], product_list[1]]
+}
+
+product_list = ['tea', 'coffee', 'sandwich']
+
+def order_add_product(order)
+for x, y in product_list
+    print(f"enter {x} for {y}")
+
+    input = input(":")
+    order:products.append(product_list[input])
+
+

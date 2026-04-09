@@ -1,26 +1,47 @@
-
-
 def main_menu():
     """Main menu function"""
-    print("\n1: View all products")
-    print("2: Create new product")
-    print("3: Delete product")
-    print("4: Update product")
-    print("0: Exit")  
+    print("0: Exit App")
+    print("1: Products Menu")
+    print("2: Orders Menu")
+    choice = 0
     choice = int(input("Enter your choice: "))
-    return(choice)
 
+    return(choice)
 
 #Product List starting empty
 
 products = []
-
 
 #Pass parameter directly into function instead of leaving it empty as products is a global variable. 
 #.lower() to turn the input lowercase for consistency argh!s
 # if product not already in the list then add the product name into the list
 # if already in list then display product name already exits
 
+def products_menu(products):
+    print("0 - Return to Main Menu")
+    print("1 - Print Products List")
+    print("2 - Create New Product")
+    print("3 - Update Existing Product")
+    print("4 - Delete Product")
+
+    choice = int(input("Enter your choice: "))
+
+    match choice:
+        case 0:
+            print("return to main menu")
+        case 1:
+            print("Print Products List")
+            view_product(products)
+        case 2:
+            print("Create New Product")
+            add_product(products)
+        case 3:
+            print("Update Existing Product")
+        case 4:
+            print("delete product")
+        case _:
+            print("Invalid choice")
+                
 def add_product(products):
     """Add product function"""
     product_name = input("Please enter product name: ").lower()
@@ -30,7 +51,6 @@ def add_product(products):
     else:
         print("Product name already exists")
     
-
 # Input product name and if it is in products then remove that product name from products. 
 # If not in products display "not found"
 #.lower() to ensure formatting is standard across. 
@@ -43,7 +63,6 @@ def delete_product(products):
     else:
         print(f'{product_name} not found')
 
-
 #If not in products = list empty. Can also say products == 0 
 #then if list is not empty run for loop to display all product names in products
 
@@ -54,7 +73,6 @@ def view_product(products):
     else:
         for product_name in products:
             print(f'{product_name} is available')
-
 
 #First input product name and if that product is in the list then ask for updated product name
 #Then find index of the product_name save it to index variable
@@ -72,7 +90,6 @@ def update_product(products):
     else:
         print(f'{product_name} not found')
 
-
 #Welcome message
 
 print("Welcome to your cafe")
@@ -82,28 +99,23 @@ print("Welcome to your cafe")
 print("Please choose one of the following options")
 
 menu_choice = -1
+product_list = []
+
 while (menu_choice != 0):
-    print(f'Menu choice {menu_choice}')
     menu_choice = main_menu()
+
+    #main menu
+    #0 exit
+    #1 Print Products Menu
+    #2 Print Orders Menu
     
+    print(f"menu_choice: {menu_choice}")
     match menu_choice:
-        case 1:                                             #This is case one
-            view_product(products) 
-        case 2:                                             #This is case two
-            add_product(products)
-        case 3:                                             #This is case three
-            delete_product(products)                        
-        case 4:                                             #This is case four
-            update_product(products)
-        case 0:                                             #This is case zero
-            print("Goodbye")
-            if menu_choice == 0:
-                exit()
+        case 0:
+            print("Exiting...")
+        case 1:
+            products_menu(product_list)
+        case 2:
+            orders_menu()   
         case _:                                             #This is case everything else
             print("Invalid menu choice")
-
-
-#Comment check 1
-#Comment check 2
-#comment check 3
-#comment check 3.0
