@@ -1,0 +1,10 @@
+Ammad does data structure
+
+Maryam
+    5 delete order
+Karolina
+    1 print orders dictionary
+    2 create
+Suzanne
+    3 update existing order status
+    4 update existing order
