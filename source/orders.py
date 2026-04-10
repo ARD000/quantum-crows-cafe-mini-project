@@ -35,11 +35,9 @@ def select_product(products):
     chosen_product = int(input("Select Product by Number From The List: "))
     return products[chosen_product - 1]
     
-    
-def add_order(orders, products):
-    print("")
 
-def add_order(orders):
+def add_order(orders, products):
+    
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
