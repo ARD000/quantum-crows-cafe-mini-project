@@ -16,21 +16,19 @@ def order_menu(orders, products):
             case 0:
                 print("Return to Main Menu")
             case 1:
-                print("View Orders")
-                view_order(orders)
+                print("Print Orders")
             case 2:
                 print("Create New Order")
-                add_order(orders)
             case 3:
                 print("Update Existing Order Status")
             case 4:
                 print("Update Existing Order")
             case 5:
-                print("Delete Order")
+                 print("delete order")
+                 delete_order(orders)
             case _:
                 print("Invalid choice")
 
-order_status = ["Sent to Restaurant", "Preparing", "Out for Delivery", "Completed"]
 
 def select_product(products):
     for index, product in enumerate(products):
@@ -44,30 +42,42 @@ def add_order(orders, products):
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
-    customer_product = select_product(products)
 
     order = {
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
-        "customer_product": customer_product,
-        "status" : order_status[0]
+        "status": "preparing"
     }
     orders.append(order)
     print("Order sucessfully added.")
                                             ##These two functions above /\ need a 'match' command implemented later on!
 
 def view_order(orders):
-    if order not in orders:
+    if not orders:
         print("There is nothing here yet.")
     else:
         for order in orders:
+            print(f"Customer name: {order['customer_name']}")
+            print(f"Customer address: {order['customer_address']}")
+            print(f"Customer phone is: {order['customer_phone']}")
+            print(f"Status of this order is: {order['status']}")
+            print("-" * 20)
+def delete_order(orders): #added deleted orders
+    if not orders:
+        print("No orders to delete.")
+        return
 
-            print(f"Customer name: {order[customer_name]}")
-            print(f"Customer address: {order[customer_address]}")
-            print(f"Customer phone is: {order[customer_phone]}")
-            print(f"Customer product is: {order[customer_product]}")
-            print(f"Status of this order is: {order[status]}")
+    for index, order in enumerate(orders):
+        print(f"{index} - {order['customer_name']} ({order['status']})")
+
+    choice = int(input("Enter the order number to delete: "))
+
+    if 0 <= choice < len(orders):
+        removed_order = orders.pop(choice)
+        print(f"Order for {removed_order['customer_name']} deleted.")
+    else:
+        print("Invalid selection.")
 
 #Text file for storing orders, products, and progress. 
 #Functions add order to list
