@@ -36,32 +36,32 @@ def select_product(products):
     return products[chosen_product - 1]
     
 
-def add_order(orders, products):
+# def add_order(orders, products):
     
-    customer_name = input("Enter customer name here: ").title()
-    customer_address = input("Enter customer address here: ").title()
-    customer_phone = input("Enter customer phone number here: ")
+#     customer_name = input("Enter customer name here: ").title()
+#     customer_address = input("Enter customer address here: ").title()
+#     customer_phone = input("Enter customer phone number here: ")
 
-    order = {
-        "customer_name": customer_name,
-        "customer_address": customer_address,
-        "customer_phone": customer_phone,
-        "status": "preparing"
-    }
-    orders.append(orders)
-    print("Order sucessfully added.")
-                                            ##These two functions above /\ need a 'match' command implemented later on!
+#     order = {
+#         "customer_name": customer_name,
+#         "customer_address": customer_address,
+#         "customer_phone": customer_phone,
+#         "status": "preparing"
+#     }
+#     orders.append(orders)
+#     print("Order sucessfully added.")
+#                                             ##These two functions above /\ need a 'match' command implemented later on!
 
-def view_order(orders):
-    if order not in orders:
-        print("There is nothing here yet.")
-    else:
-        for order in orders:
+# def view_order(orders):
+#     if order not in orders:
+#         print("There is nothing here yet.")
+#     else:
+#         for order in orders:
 
-            print(f"Customer name: {order[customer_name]}")"})
-            print(f"Customer address: {order[customer_address]}")
-            print(f"Customer phone is: {order[customer_phone]}")
-            print(f"Status of this order is: {order[status]}")
+#             print(f"Customer name: {order[customer_name]}")"})
+#             print(f"Customer address: {order[customer_address]}")
+#             print(f"Customer phone is: {order[customer_phone]}")
+#             print(f"Status of this order is: {order[status]}")
 
 #Text file for storing orders, products, and progress. 
 #Functions add order to list
