@@ -28,6 +28,7 @@ def order_menu(orders, products):
             case _:
                 print("Invalid choice")
 
+order_status = ["Sent to Restaurant", "Preparing", "Out for Delivery", "Completed"]
 
 def select_product(products):
     for index, product in enumerate(products):
@@ -48,7 +49,6 @@ def add_order(orders, products):
         "customer_address": customer_address,
         "customer_phone": customer_phone,
         "customer_product": customer_product
-        "status": "preparing"
     }
     orders.append(orders)
     print("Order sucessfully added.")
