@@ -63,6 +63,7 @@ def view_order(orders):
             print(f"Customer phone is: {order['customer_phone']}")
             print(f"Status of this order is: {order['status']}")
             print("-" * 20)
+            
 def delete_order(orders): #added deleted orders
     if not orders:
         print("No orders to delete.")
