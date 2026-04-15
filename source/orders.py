@@ -16,9 +16,11 @@ def order_menu(orders, products):
             case 0:
                 print("Return to Main Menu")
             case 1:
-                print("Print Orders")
+                print("View Orders")
+                view_order(orders)
             case 2:
                 print("Create New Order")
+                add_order(orders)
             case 3:
                 print("Update Existing Order Status")
             case 4:
@@ -54,11 +56,11 @@ def add_order(orders, products):
     print("Order sucessfully added.")
                                             ##These two functions above /\ need a 'match' command implemented later on!
 
- def view_order(orders):
-     if order not in orders:
-         print("There is nothing here yet.")
-     else:
-         for order in orders:
+def view_order(orders):
+    if order not in orders:
+        print("There is nothing here yet.")
+    else:
+        for order in orders:
 
             print(f"Customer name: {order[customer_name]}")
             print(f"Customer address: {order[customer_address]}")
