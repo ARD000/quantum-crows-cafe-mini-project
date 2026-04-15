@@ -66,9 +66,6 @@ def view_order(orders):
             print(f"Customer product is: {order[customer_product]}")
             print(f"Status of this order is: {order[status]}")
 
-
-
-
 #Text file for storing orders, products, and progress. 
 #Functions add order to list
 #Function to update order status

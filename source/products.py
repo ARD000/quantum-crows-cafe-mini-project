@@ -26,8 +26,10 @@ def products_menu(products):
                 add_product(products)
             case 3:
                 print("Update Existing Product")
+                update_product(products)
             case 4:
                 print("Delete Product")
+                delete_product(products)
             case _:
                 print("Invalid Choice")
                             
@@ -42,7 +44,7 @@ def add_product(products):
     
 # Input product name and if it is in products then remove that product name from products. 
 # If not in products display "not found"
-#.lower() to ensure formatting is standard across. 
+#.lower() to ensure formatting is standard across.
 
 def delete_product(products):
     product_name = input('Enter product name to delete: ').lower()
