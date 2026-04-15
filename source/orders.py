@@ -41,11 +41,13 @@ def add_order(orders, products):
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
+    customer_product = input(select_product)
 
     order = {
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
+        "customer_product": customer_product
         "status": "preparing"
     }
     orders.append(orders)
@@ -58,9 +60,10 @@ def view_order(orders):
     else:
         for order in orders:
 
-            print(f"Customer name: {order[customer_name]}")"})
+            print(f"Customer name: {order[customer_name]}")
             print(f"Customer address: {order[customer_address]}")
             print(f"Customer phone is: {order[customer_phone]}")
+            print(f"Customer product is: {order[customer_product]}")
             print(f"Status of this order is: {order[status]}")
 
 
