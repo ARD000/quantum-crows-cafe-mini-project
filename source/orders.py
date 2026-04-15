@@ -88,7 +88,7 @@ def update_existing_order_status(orders):
         order = orders[order_number]
         print(f"Current status of order for {order['customer_name']} is: {order['status']}")
         status = input("Enter status: ")
-        orders[index]["status"] = status    
+        orders[order_number - 1]["status"] = status    
     else: 
         print("Invalid Order Number.")
 
@@ -97,8 +97,8 @@ def update_existing_order(orders):
     if 0 <= order_number < len(orders):
         order = orders[order_number]
 
-        for index, order in enumerate[order]:
-            print(f"{order[index]} is {order[value]}")
+        for index, orderval in enumerate[order]:
+            print(f"{order[index]} is {order[orderval]}")
 
         field_name = input("Enter the field name to update: ")
         status = input("Enter the status: ")
