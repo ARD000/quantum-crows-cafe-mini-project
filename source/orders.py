@@ -20,8 +20,10 @@ def order_menu(orders, products):
             case 2:
                 print("Create New Order")
             case 3:
+                update_existing_order_status(orders)
                 print("Update Existing Order Status")
             case 4:
+                update_existing_order(orders)
                 print("Update Existing Order")
             case 5:
                  print("delete order")
@@ -79,6 +81,30 @@ def delete_order(orders): #added deleted orders
         print(f"Order for {removed_order['customer_name']} deleted.")
     else:
         print("Invalid selection.")
+
+def update_existing_order_status(orders):
+    order_number = int(input("Enter the order number to update: "))
+    if 0 <= order_number < len(orders):
+        order = orders[order_number]
+        print(f"Current status of order for {order['customer_name']} is: {order['status']}")
+        status = input("Enter status: ")
+        orders[index]["status"] = status    
+    else: 
+        print("Invalid Order Number.")
+
+def update_existing_order(orders):
+    order_number = int(input("Enter the order number to update: "))
+    if 0 <= order_number < len(orders):
+        order = orders[order_number]
+
+        for index, order in enumerate[order]:
+            print(f"{order[index]} is {order[value]}")
+
+        field_name = input("Enter the field name to update: ")
+        status = input("Enter the status: ")
+
+        order[field_name] = status
+
 
 #Text file for storing orders, products, and progress. 
 #Functions add order to list
