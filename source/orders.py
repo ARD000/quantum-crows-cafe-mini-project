@@ -44,15 +44,16 @@ def add_order(orders, products):
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
-    customer_product = input(select_product)
+    customer_product = select_product(products)
 
     order = {
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
-        "customer_product": customer_product
+        "customer_product": customer_product,
+        "status" : order_status[0]
     }
-    orders.append(orders)
+    orders.append(order)
     print("Order sucessfully added.")
                                             ##These two functions above /\ need a 'match' command implemented later on!
 
