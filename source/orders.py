@@ -43,7 +43,7 @@ def add_order(orders, products):
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
-    customer_product = input(select_product)
+    customer_product = input((select_product))
 
     order = {
         "customer_name": customer_name,
