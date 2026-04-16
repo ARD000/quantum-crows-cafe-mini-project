@@ -1,5 +1,7 @@
 import orders
 import products
+import file_handler
+
 
 def main_menu():
     """Main menu function"""
@@ -18,6 +20,8 @@ menu_choice = -1
 product_list = []
 order_list = []
 
+product_list = file_handler.open_product_file('..\data\products.txt')
+
 while (menu_choice != 0):
     menu_choice = main_menu()
     
@@ -31,3 +35,4 @@ while (menu_choice != 0):
             orders.order_menu(order_list, product_list)
         case _:                                             
             print("Invalid menu choice")
+
