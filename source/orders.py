@@ -31,6 +31,7 @@ def order_menu(orders, products):
             case _:
                 print("Invalid choice")
 
+order_status = ["Sent to Restaurant", "Preparing", "Out for Delivery", "Completed"]
 
 def select_product(products):
     for index, product in enumerate(products):
@@ -44,12 +45,14 @@ def add_order(orders, products):
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
+    customer_product = select_product(products)
 
     order = {
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
-        "status": "preparing"
+        "customer_product": customer_product,
+        "status" : order_status[0]
     }
     orders.append(order)
     print("Order sucessfully added.")
@@ -97,7 +100,7 @@ def update_existing_order(orders):
     if 0 <= order_number < len(orders):
         order = orders[order_number]
 
-        for index, orderval in enumerate[order]:
+        for index, orderval in enumerate(order):
             print(f"{order[index]} is {order[orderval]}")
 
         field_name = input("Enter the field name to update: ")
