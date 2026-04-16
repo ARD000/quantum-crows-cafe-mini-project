@@ -43,17 +43,29 @@ def select_product(products):
     
 
 def add_order(orders, products):
-    
+        
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
-    customer_product = select_product(products)
-
+    
+    flag = True
+    basket = []
+    while flag:
+        product = select_product(products)
+        basket.append(product)
+        another = input("Add another product? y/n: ")
+        if another == "y":
+            pass
+        elif another == "n":
+            flag = False
+        else:
+            print("Invalid Input, try again")
+        
     order = {
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
-        "customer_product": customer_product,
+        "customer_product": basket,
         "status" : order_status[0]
     }
     orders.append(order)
@@ -65,13 +77,14 @@ def view_order(orders):
         print("There is nothing here yet.")
     else:
         for order in orders:
+            print(f"Products: {order['customer_product']}")
             print(f"Customer name: {order['customer_name']}")
             print(f"Customer address: {order['customer_address']}")
             print(f"Customer phone is: {order['customer_phone']}")
             print(f"Status of this order is: {order['status']}")
             print("-" * 20)
             
-def delete_order(orders): #added deleted orders
+def delete_order(orders): #added deleted orders      
     if not orders:
         print("No orders to delete.")
         return
