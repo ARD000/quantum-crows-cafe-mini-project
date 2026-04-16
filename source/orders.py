@@ -16,18 +16,20 @@ def order_menu(orders, products):
             case 0:
                 print("Return to Main Menu")
             case 1:
-                print("Print Orders")
+                print("View Orders")
+                view_order(orders)
             case 2:
                 print("Create New Order")
+                add_order(orders, products)
             case 3:
-                update_existing_order_status(orders)
                 print("Update Existing Order Status")
+                update_existing_order_status(orders)
             case 4:
-                update_existing_order(orders)
                 print("Update Existing Order")
+                update_existing_order(orders)
             case 5:
-                 print("delete order")
-                 delete_order(orders)
+                print("delete order")
+                delete_order(orders)
             case _:
                 print("Invalid choice")
 
