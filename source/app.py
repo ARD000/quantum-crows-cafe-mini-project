@@ -1,6 +1,8 @@
 import orders
 import products
 import file_handler
+import os
+from pathlib import Path
 
 
 def main_menu():
@@ -20,7 +22,19 @@ menu_choice = -1
 product_list = []
 order_list = []
 
-product_list = file_handler.open_product_file('..\data\products.txt')
+print("CWD:", os.getcwd())
+
+test = file_path = Path(__file__).resolve()
+print(test)
+#file_path = "../data/products.txt"
+#I wanted to use the above. This will depend on where you run app.py from, so I needed to do "cd quantum-crows-cafe-mini-project/source/" before running for this to work. 
+#The below line is better since it will always find the project root directory
+
+file_path = Path(__file__).resolve().parent.parent / "data" / "products.txt"
+
+print(f"the path is: {file_path}")
+
+product_list = file_handler.open_product_file(file_path)
 
 while (menu_choice != 0):
     menu_choice = main_menu()
