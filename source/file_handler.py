@@ -17,4 +17,14 @@ def open_product_file(filename):
 
 #Save onto products file
 
+def save_product_file(filename, product_list):
+    my_list = []
+    try:
+        with open(filename, "w") as file:
+            for item in product_list:
+                file.write(item + "\n")
+    except FileNotFoundError as fnfe:
+        print(f"file not found {fnfe}")
+    return my_list
+
 #Save onto orders file

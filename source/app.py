@@ -50,3 +50,4 @@ while (menu_choice != 0):
         case _:                                             
             print("Invalid menu choice")
 
+file_handler.save_product_file(file_path, product_list)
