@@ -30,6 +30,7 @@ print(test)
 #file_path = "../data/products.txt"
 #I wanted to use the above. This will depend on where you run app.py from, so I needed to do "cd quantum-crows-cafe-mini-project/source/" before running for this to work. 
 #The below line is better since it will always find the project root directory
+orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.txt"
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "products.txt"
 
@@ -44,6 +45,8 @@ product_list = file_handler.open_product_file(file_path)
 #The line below loads courier list file
 
 courier_list = file_handler.open_courier_file(courier_file_path)
+
+order_list = file_handler.open_order_file(orders_file_path)
 
 while (menu_choice != 0):
     menu_choice = main_menu()
@@ -63,4 +66,5 @@ while (menu_choice != 0):
             print("Invalid menu choice")
 
 file_handler.save_product_file(file_path, product_list)
-file_handler.save_courier_file(courier_file_path, courier_list)
+file_handler.save_couriers_file(courier_file_path, courier_list)
+file_handler.save_order_file(orders_file_path, order_list)
