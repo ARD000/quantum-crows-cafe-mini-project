@@ -1,5 +1,6 @@
 import orders
 import products
+import couriers
 import file_handler
 import os
 from pathlib import Path
@@ -32,9 +33,17 @@ print(test)
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "products.txt"
 
+#Couriers.txt filepath added
+
+courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.txt"
+
 print(f"the path is: {file_path}")
 
 product_list = file_handler.open_product_file(file_path)
+
+#The line below loads courier list file
+
+courier_list = file_handler.open_courier_file(courier_file_path)
 
 while (menu_choice != 0):
     menu_choice = main_menu()
@@ -47,7 +56,11 @@ while (menu_choice != 0):
             products.products_menu(product_list)
         case 2:
             orders.order_menu(order_list, product_list)
+        case 3:
+            couriers.couriers_menu(courier_list)
+            print("Couriers Menu")
         case _:                                             
             print("Invalid menu choice")
 
 file_handler.save_product_file(file_path, product_list)
+file_handler.save_courier_file(courier_file_path, courier_list)
