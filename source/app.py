@@ -5,7 +5,6 @@ import file_handler
 import os
 from pathlib import Path
 
-
 def main_menu():
     """Main menu function"""
     print("0: Exit App")
@@ -47,6 +46,8 @@ product_list = file_handler.open_product_file(file_path)
 courier_list = file_handler.open_courier_file(courier_file_path)
 
 order_list = file_handler.open_order_file(orders_file_path)
+
+print("loaded files")
 
 while (menu_choice != 0):
     menu_choice = main_menu()

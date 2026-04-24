@@ -118,3 +118,7 @@ while True:
 
     else:
         print("Invalid option.")
+
+    def view_couriers(courier_list):
+        for courier in courier_list:
+            print(courier)
