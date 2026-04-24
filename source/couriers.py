@@ -1,55 +1,7 @@
-def couriers_menu(couriers):
-
-    menu_choice = -1
-
-    while menu_choice != 0:
-
-        print("0 - Return to Main Menu")
-        print("1 - View Couriers")
-        print("2 - Add New Courier")
-        print("3 - Update Courier")
-        print("4 - Delete Courier")
-
-        menu_choice = int(input("Enter choice: "))
-
-        match menu_choice:
-            case 0:
-                print("Returning to the main menu...")
-            case 1:
-                view_courier(couriers)
-            case 2:
-                add_couriers(couriers)
-            case 3:
-                update_couriers(couriers)
-            case 4:
-                delete_couriers(couriers)
-            case _:
-                print("Invalid menu choice.")
-
-
-def load_couriers(filename):
-    try:
-        with open(filename, "r") as file:
-            return [line.strip() for line in file.readlines()]
-    except FileNotFoundError:
-        return []
-
-
-def save_couriers(filename, couriers):
-    with open(filename, "w") as file:
-        for courier in couriers:
-            file.write(courier + "\n")
-
+from file_handler import load_couriers, save_couriers
 
 # Load data once
 couriers = load_couriers("couriers.txt")
-
-
-# Debug print (optional)
-while True:
-    print(couriers)
-    break
-
 
 # Main program loop
 while True:
@@ -80,7 +32,7 @@ while True:
 
     elif option == "3":
         for i, courier in enumerate(couriers):
-            print(f"{i}: {courier}")
+            print(f"{i}: {couriers}")
 
         index = input("Enter index to update: ")
 

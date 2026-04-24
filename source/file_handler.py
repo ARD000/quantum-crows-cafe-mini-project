@@ -7,7 +7,7 @@ def open_product_file(filename):
     my_list = []
     try:
         with open(filename, "r") as file:
-            my_list= [line.strip() for line in file]
+            my_list = [line.strip() for line in file]
         print(my_list)
     except FileNotFoundError as fnfe:
         print(f"file not found {fnfe}")
@@ -65,14 +65,13 @@ def open_courier_file(filename):
     courier_list = []
     try:
         with open(filename, "r") as file:
-            couriers = [line.strip() for line in file]
-        return couriers
+            courier_list = [line.strip() for line in file]
+        return courier_list
     except FileNotFoundError as fnfe:
         print(f"File not found {fnfe}")
         return courier_list
     
 #Save couriers file
-
 def save_couriers_file(filename, couriers):
     try:
         with open(filename, "w") as file:
@@ -80,3 +79,5 @@ def save_couriers_file(filename, couriers):
                 file.write(courier + "\n")
     except FileNotFoundError as fnfe:
         print(f"File not found {fnfe}")
+
+#changes
