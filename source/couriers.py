@@ -71,6 +71,7 @@ while True:
     else:
         print("Invalid option.")
 
+    #view couriers function
     def view_couriers(courier_list):
         for courier in courier_list:
             print(courier)
