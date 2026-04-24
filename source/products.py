@@ -80,3 +80,5 @@ def update_product(products):
         print(f"{product_name} has been updated to {updated_product}")
     else:
         print(f'{product_name} not found')
+
+
