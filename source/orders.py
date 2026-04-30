@@ -1,4 +1,4 @@
-def order_menu(orders, products):
+def order_menu(orders, products, couriers):
     """Order Menu"""
     menu_choice = -1
     while menu_choice != 0:
@@ -20,7 +20,7 @@ def order_menu(orders, products):
                 view_order(orders)
             case 2:
                 print("Create New Order")
-                add_order(orders, products)
+                add_order(orders, products, couriers)
             case 3:
                 print("Update Existing Order Status")
                 update_existing_order_status(orders)
@@ -42,11 +42,14 @@ def select_product(products):
     return products[chosen_product - 1]
     
 
-def add_order(orders, products):
+def add_order(orders, products, couriers):
         
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
+    print("Here is the list of couriers: ")
+    view_courier_list
+    courier = input("Select the courier from the list: ")
     
     flag = True
     basket = []
@@ -66,6 +69,7 @@ def add_order(orders, products):
         "customer_address": customer_address,
         "customer_phone": customer_phone,
         "customer_product": basket,
+        "courier": couriers[courier + 1], 
         "status" : order_status[0]
     }
     orders.append(order)

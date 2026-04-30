@@ -75,3 +75,9 @@ while True:
     def view_couriers(courier_list):
         for courier in courier_list:
             print(courier)
+
+    def delete_courier(courier_list):
+        view_couriers(courier_list)
+        courier_to_delete = input('Enter the courier to delete: ')
+        courier_list.remove(courier_to_delete + 1)
+        print(f'Courier {courier_to_delete + 1} deleted')
