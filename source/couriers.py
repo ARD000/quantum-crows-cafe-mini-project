@@ -15,8 +15,8 @@ def couriers_menu(couriers):
             case 0:
                 print("Returning to the main menu...")
             case 1:
-                view_courier(couriers)
-                print()
+                print("view_couriers")
+                view_couriers(couriers)
             case 2:
                 add_couriers(couriers)
             case 3:
@@ -26,8 +26,9 @@ def couriers_menu(couriers):
             case _:
                 print("Invalid menu choice.")
                 
-def view_courier(couriers):
-    pass
+def view_couriers(couriers):
+    for x, item in enumerate(couriers, start=1):
+        print(f"{x}. {item}")
 
 def add_couriers(couriers):
     pass
