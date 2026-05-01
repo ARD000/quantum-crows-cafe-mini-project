@@ -8,21 +8,18 @@ def open_product_file(filename):
     try:
         with open(filename, "r") as file:
             my_list = [line.strip() for line in file]
-        print(my_list)
     except FileNotFoundError as fnfe:
         print(f"file not found {fnfe}")
     return my_list
 
 #Save onto products file
-def save_product_file(filename, product_list):
-    my_list = []  
+def save_product_file(filename, product_list): 
     try:
         with open(filename, "w") as file:
             for item in product_list:
                 file.write(item + "\n")
     except FileNotFoundError as fnfe:
         print(f"file not found {fnfe}")
-    return my_list
   
 #Load orders file
 def open_order_file(filename):
@@ -34,11 +31,12 @@ def open_order_file(filename):
                 
                 order = {
                     "customer_name": parts[0],
-                    "items": parts[1].split(",") if parts[1] else [],
-                    "courier": parts[2],
-                    "status": parts[3],
+                    "customer_address": parts[1],
+                    "customer_phone": parts[2],
+                    "products": parts[3].split(",") if parts[3] else [],
+                    "courier": parts[4],
+                    "status": parts[5],
                 }
-                
                 order_list.append(order)
     except FileNotFoundError as fnfe:
         print(f"File not found {fnfe}")
@@ -51,7 +49,9 @@ def save_order_file(filename, order_list):
             for order in order_list:
                 line = (
                     f"{order['customer_name']}|"
-                    f"{','.join(order['items'])}|"
+                    f"{order['customer_address']}|"
+                    f"{order['customer_phone']}|"
+                    f"{','.join(order['products'])}|"
                     f"{order['courier']}|"
                     f"{order['status']}"
                 )
@@ -79,5 +79,3 @@ def save_couriers_file(filename, couriers):
                 file.write(courier + "\n")
     except FileNotFoundError as fnfe:
         print(f"File not found {fnfe}")
-
-#changes

@@ -1,83 +1,40 @@
-from file_handler import load_couriers, save_couriers
+def couriers_menu(couriers):
+    menu_choice = -1
 
-# Load data once
-couriers = load_couriers("couriers.txt")
+    while menu_choice !=0:
 
-# Main program loop
-while True:
-    print("\nCourier Menu")
-    print("0. Exit")
-    print("1. View couriers")
-    print("2. Add courier")
-    print("3. Update courier")
-    print("4. Delete courier")
+        print("0 - Return to Main Menu")
+        print("1 - View Couriers")
+        print("2 - Add New Courier")
+        print("3 - Update Courier")
+        print("4 - Delete Courier")
 
-    option = input("Choose option: ")
+        menu_choice = int(input("Enter choice: "))
 
-    if option == "0":
-        save_couriers("couriers.txt", couriers)
-        print("Saved. Goodbye!")
-        break
+        match menu_choice:
+            case 0:
+                print("Returning to the main menu...")
+            case 1:
+                view_courier(couriers)
+                print()
+            case 2:
+                add_couriers(couriers)
+            case 3:
+                update_couriers(couriers)
+            case 4:
+                delete_couriers(couriers)
+            case _:
+                print("Invalid menu choice.")
+                
+def view_courier(couriers):
+    pass
 
-    elif option == "1":
-        print("\nCouriers:")
-        for i, courier in enumerate(couriers):
-            print(f"{i}: {courier}")
+def add_couriers(couriers):
+    pass
 
-    elif option == "2":
-        name = input("Enter courier name: ")
-        couriers.append(name)
-        save_couriers("couriers.txt", couriers)
-        print("Courier added.")
+def update_couriers(couriers):
+    pass
 
-    elif option == "3":
-        for i, courier in enumerate(couriers):
-            print(f"{i}: {couriers}")
+def delete_couriers(couriers):
+    pass
 
-        index = input("Enter index to update: ")
-
-        if index.isdigit():
-            index = int(index)
-            if 0 <= index < len(couriers):
-                new_name = input("Enter new name: ")
-                if new_name.strip() != "":
-                    couriers[index] = new_name
-                    save_couriers("couriers.txt", couriers)
-                    print("Courier updated.")
-                else:
-                    print("No changes made.")
-            else:
-                print("Invalid index.")
-        else:
-            print("Please enter a number.")
-
-    elif option == "4":
-        for i, courier in enumerate(couriers):
-            print(f"{i}: {courier}")
-
-        index = input("Enter index to delete: ")
-
-        if index.isdigit():
-            index = int(index)
-            if 0 <= index < len(couriers):
-                deleted = couriers.pop(index)
-                save_couriers("couriers.txt", couriers)
-                print(f"{deleted} deleted.")
-            else:
-                print("Invalid index.")
-        else:
-            print("Please enter a number.")
-
-    else:
-        print("Invalid option.")
-
-    #view couriers function
-    def view_couriers(courier_list):
-        for courier in courier_list:
-            print(courier)
-
-    def delete_courier(courier_list):
-        view_couriers(courier_list)
-        courier_to_delete = input('Enter the courier to delete: ')
-        courier_list.remove(courier_to_delete + 1)
-        print(f'Courier {courier_to_delete + 1} deleted')

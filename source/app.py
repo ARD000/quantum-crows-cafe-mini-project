@@ -10,6 +10,7 @@ def main_menu():
     print("0: Exit App")
     print("1: Products Menu")
     print("2: Orders Menu")
+    print("3: Couriers Menu") #Added couriers Menu option
     return int(input("Enter your choice: "))
 
 #Welcome message
@@ -59,7 +60,7 @@ while (menu_choice != 0):
         case 1:
             products.products_menu(product_list)
         case 2:
-            orders.order_menu(order_list, product_list)
+            orders.order_menu(order_list, product_list, courier_list)
         case 3:
             couriers.couriers_menu(courier_list)
             print("Couriers Menu")

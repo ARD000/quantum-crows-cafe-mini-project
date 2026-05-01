@@ -39,17 +39,24 @@ def select_product(products):
     for index, product in enumerate(products):
         print(f"{index + 1} - {product}")
     chosen_product = int(input("Select Product by Number From The List: "))
-    return products[chosen_product - 1]
+    if 1 <= chosen_product <= len(products):     
+        return products[chosen_product - 1]
+    print(f"Please enter a number between 1 and {len(products)}.")
     
 
+def select_courier(couriers):  #Added select courier function to select courier name with its index
+    for index, courier in enumerate(couriers):
+        print(f"{index + 1} - {courier}")
+    chosen_courier = int(input("Select Courier by Number From The List: "))
+    if 1 <= chosen_courier <= len(couriers):
+        return couriers[chosen_courier -1]
+    print(f"Please enter a number between 1 and {len(couriers)}.")
+    
 def add_order(orders, products, couriers):
         
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
     customer_phone = input("Enter customer phone number here: ")
-    print("Here is the list of couriers: ")
-    view_courier_list
-    courier = input("Select the courier from the list: ")
     
     flag = True
     basket = []
@@ -68,8 +75,8 @@ def add_order(orders, products, couriers):
         "customer_name": customer_name,
         "customer_address": customer_address,
         "customer_phone": customer_phone,
-        "customer_product": basket,
-        "courier": couriers[courier + 1], 
+        "products": basket,
+        "courier": select_courier(couriers), 
         "status" : order_status[0]
     }
     orders.append(order)
@@ -81,11 +88,12 @@ def view_order(orders):
         print("There is nothing here yet.")
     else:
         for order in orders:
-            print(f"Products: {order['customer_product']}")
+            print(f"Products: {order['products']}")
             print(f"Customer name: {order['customer_name']}")
             print(f"Customer address: {order['customer_address']}")
             print(f"Customer phone is: {order['customer_phone']}")
             print(f"Status of this order is: {order['status']}")
+            print(f"Your courier is: {order['courier']}")
             print("-" * 20)
             
 def delete_order(orders): #added deleted orders      
@@ -105,16 +113,21 @@ def delete_order(orders): #added deleted orders
         print("Invalid selection.")
 
 def update_existing_order_status(orders):
+    for index, order in enumerate(orders):
+        print(f"{index} - {order['customer_name']} ({order['status']})") #Shows order with index so can pick and update
     order_number = int(input("Enter the order number to update: "))
     if 0 <= order_number < len(orders):
         order = orders[order_number]
         print(f"Current status of order for {order['customer_name']} is: {order['status']}")
-        status = input("Enter status: ")
-        orders[order_number - 1]["status"] = status    
+        #This should show the status list in enumarate and let user pick status options not freely type anything to status
+        #for example you can set status to 0 or anything you want like "james"
+        #could do a select_order status function like select product, and couriers same logic
+        status = input("Enter status: ") 
+        orders[order_number]["status"] = status    
     else: 
         print("Invalid Order Number.")
 
-def update_existing_order(orders):
+def update_existing_order(orders): #Something wrong with this function crashes program when trying to update
     order_number = int(input("Enter the order number to update: "))
     if 0 <= order_number < len(orders):
         order = orders[order_number]
