@@ -123,7 +123,8 @@ def update_existing_order_status(orders):
         #for example you can set status to 0 or anything you want like "james"
         #could do a select_order status function like select product, and couriers same logic
         status = input("Enter status: ") 
-        orders[order_number]["status"] = status    
+        orders[order_number]["status"] = status
+        print(f"Order Status Updated to {status}")  
     else: 
         print("Invalid Order Number.")
 
