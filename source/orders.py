@@ -127,18 +127,30 @@ def update_existing_order_status(orders):
     else: 
         print("Invalid Order Number.")
 
-def update_existing_order(orders): #Something wrong with this function crashes program when trying to update
+def update_existing_order(orders):
     order_number = int(input("Enter the order number to update: "))
     if 0 <= order_number < len(orders):
         order = orders[order_number]
 
-        for index, orderval in enumerate(order):
-            print(f"{order[index]} is {order[orderval]}")
+        print("Available fields to update:")
+        for key in order:
+            print(f"- {key}")
 
         field_name = input("Enter the field name to update: ")
-        status = input("Enter the status: ")
 
-        order[field_name] = status
+        if field_name in order:
+            if field_name == "products":
+                print("Updating products list")
+                new_products = input("Enter products (comma separated): ").split(",")
+                order[field_name] = new_products
+            else:
+                new_value = input(f"Enter new value for {field_name}: ")
+                order[field_name] = new_value
+            print("Order updated.")
+        else:
+            print("Invalid field name.")
+    else:
+        print("Invalid order number.")
 
 
 #Text file for storing orders, products, and progress. 
