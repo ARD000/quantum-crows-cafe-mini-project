@@ -17,7 +17,7 @@ def order_menu(orders, products, couriers):
                 print("Return to Main Menu")
             case 1:
                 print("View Orders")
-                view_order(orders)
+                view_orders(orders)
             case 2:
                 print("Create New Order")
                 add_order(orders, products, couriers)
@@ -83,11 +83,14 @@ def add_order(orders, products, couriers):
     print("Order sucessfully added.")
                                             ##These two functions above /\ need a 'match' command implemented later on!
 
-def view_order(orders):
+def view_orders(orders):
+    x = 0
+
     if not orders:
         print("There is nothing here yet.")
     else:
         for order in orders:
+            print(f"Order {x}")
             print(f"Products: {order['products']}")
             print(f"Customer name: {order['customer_name']}")
             print(f"Customer address: {order['customer_address']}")
@@ -95,6 +98,7 @@ def view_order(orders):
             print(f"Status of this order is: {order['status']}")
             print(f"Your courier is: {order['courier']}")
             print("-" * 20)
+            x += 1
             
 def delete_order(orders): #added deleted orders      
     if not orders:
