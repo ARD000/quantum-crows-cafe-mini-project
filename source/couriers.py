@@ -33,7 +33,7 @@ def view_couriers(couriers):
         print("There are no couriers yet")
         return
     for courier in couriers:
-        print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone_number"]}")
+        print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone"]}")
 
 def next_id(items):
     if not items:
@@ -47,17 +47,17 @@ def next_id(items):
 def add_couriers(couriers):
 
     name = input("Enter new courier name: ").title()
-    phone_number = input("Enter courier phone number: ")
+    phone = input("Enter courier phone number: ")
     
     for c in couriers:
-        if c["name"] == name and c["phone_number"] == phone_number:
+        if c["name"] == name and c["phone"] == phone:
             print("A courier with these details already exists")
             return
         
     courier = {
         "id" : next_id(couriers),
         "name" : name,
-        "phone_number": phone_number
+        "phone": phone
     }
     
     couriers.append(courier)
