@@ -1,25 +1,44 @@
-# order.txt & product.txt >>> file_handler >>> app.py>>>order.Py
+# order.csv & product.csv >>> file_handler >>> app.py>>>order.Py
 
-# order.txt & product.txt <<< file_handler <<< app.py <<< order.Py
+# order.csv & product.csv <<< file_handler <<< app.py <<< order.Py
 
-#Load products file
+#Load products.csv file
+import csv
+
 def open_product_file(filename):
-    my_list = []
-    try:
-        with open(filename, "r") as file:
-            my_list = [line.strip() for line in file]
-    except FileNotFoundError as fnfe:
-        print(f"file not found {fnfe}")
-    return my_list
+    products = [] 
 
-#Save onto products file
+    try:
+        with open(filename, "r", newline="") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                try:
+                    products.append({
+                        'id': int(row['id']),
+                        'name': row['name'].strip().lower(),
+                        'price': float(row['price'])
+                    })
+                except (ValueError, KeyError):
+                    continue
+
+    except FileNotFoundError:
+        print("File not found.")
+    return products
+
+#Save onto products.csv file
 def save_product_file(filename, product_list): 
     try:
-        with open(filename, "w") as file:
-            for item in product_list:
-                file.write(item + "\n")
-    except FileNotFoundError as fnfe:
-        print(f"file not found {fnfe}")
+        with open(filename, "w", newline="") as file:
+            fieldnames = ['id', 'name', 'price']
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+            writer.writeheader()
+            writer.writerows(product_list)
+
+    except Exception as e:
+            print(f"Error saving file: {e}")
+
   
 #Load orders file
 def open_order_file(filename):
