@@ -30,7 +30,7 @@ print(test)
 #file_path = "../data/products.txt"
 #I wanted to use the above. This will depend on where you run app.py from, so I needed to do "cd quantum-crows-cafe-mini-project/source/" before running for this to work. 
 #The below line is better since it will always find the project root directory
-orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.txt"
+orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.csv"
 
 file_path = Path(__file__).resolve().parent.parent / "data" / "products.txt"
 
