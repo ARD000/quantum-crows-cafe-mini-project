@@ -36,7 +36,7 @@ file_path = Path(__file__).resolve().parent.parent / "data" / "products.txt"
 
 #Couriers.txt filepath added
 
-courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.txt"
+courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.csv"
 
 print(f"the path is: {file_path}")
 

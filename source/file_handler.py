@@ -1,6 +1,4 @@
-# order.txt & product.txt >>> file_handler >>> app.py>>>order.Py
-
-# order.txt & product.txt <<< file_handler <<< app.py <<< order.Py
+import csv
 
 #Load products file
 def open_product_file(filename):
@@ -64,18 +62,23 @@ def save_order_file(filename, order_list):
 def open_courier_file(filename):
     courier_list = []
     try:
-        with open(filename, "r") as file:
-            courier_list = [line.strip() for line in file]
-        return courier_list
-    except FileNotFoundError as fnfe:
-        print(f"File not found {fnfe}")
-        return courier_list
+        with open(filename, "r", newline="") as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                # IDs are stored as strings in CSV — convert back to int
+                row["id"] = int(row["id"])
+                courier_list.append(row)
+    except FileNotFoundError:
+        print(f"Courier file not found, starting with empty list.")
+    return courier_list
     
 #Save couriers file
 def save_couriers_file(filename, couriers):
     try:
-        with open(filename, "w") as file:
-            for courier in couriers:
-                file.write(courier + "\n")
-    except FileNotFoundError as fnfe:
-        print(f"File not found {fnfe}")
+        with open(filename, "w", newline="") as file:
+            fieldnames = ["id", "name", "phone"]
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(couriers)
+    except OSError as e:
+        print(f"Couldn't save couriers: {e}")
