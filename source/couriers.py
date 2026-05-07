@@ -29,33 +29,89 @@ def couriers_menu(couriers):
                 print("Invalid menu choice.")
                 
 def view_couriers(couriers):
-    for x, item in enumerate(couriers, start=1):
-        print(f"{x}. {item}")
+    if not couriers:
+        print("There are no couriers yet")
+        return
+    for courier in couriers:
+        print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone_number"]}")
+
+def next_id(items):
+    if not items:
+        return 1
+
+    ids = []
+    for item in items:
+        ids.append(item["id"])
+    return max(ids) + 1
 
 def add_couriers(couriers):
-    courier_name = input("Enter new courier name: ")
-    if courier_name not in couriers:
-        couriers.append(courier_name)
-        print(f"{courier_name} has been added to the list.")
-    else:
-        print("This courier already exists.")
+
+    name = input("Enter new courier name: ").title()
+    phone_number = input("Enter courier phone number: ")
+    
+    for c in couriers:
+        if c["name"] == name and c["phone_number"] == phone_number:
+            print("A courier with these details already exists")
+            return
+        
+    courier = {
+        "id" : next_id(couriers),
+        "name" : name,
+        "phone_number": phone_number
+    }
+    
+    couriers.append(courier)
+    print(f"{name} has been added to the list with {courier['id']}.")
+
+def find_courier_by_id(couriers, courier_id):
+    for c in couriers:
+        if c["id"] == courier_id:
+            return c
+    return None
 
 def update_couriers(couriers):
-    courier_name = input("Enter the name of a courier you want to update: ").lower()
-    if courier_name in couriers:
-        updated_name = input("Enter new courier name: ").lower()
-        if updated_name in couriers: 
-            print("Courier name already exists.")
-        else:
-            index = couriers.index(courier_name)
-            couriers[index] = updated_name
-            print(f"{courier_name} updated to {updated_name}.")
-    else:
-        print(f"{courier_name} not found.")
+    
+    view_couriers(couriers)
+    
+    user_input = input("Enter the ID of a courier you want to update: ")
+    if not user_input.isdigit():
+        print("Please enter a number")
+        return
+    courier_id = int(user_input)
+    
+    courier = find_courier_by_id(couriers, courier_id)
+    if courier is None:
+        print(f"No courier found with id{courier_id}")
+        return
+    
+    new_name = input(f"New name (current: {courier['name']}, blank to keep): ").title()
+    if new_name:
+        courier["name"] = new_name
+    
+    new_phone = input(f"New phone (current: {courier['phone']}, blank to keep): ")
+    if new_phone:
+        courier["phone"] = new_phone
+    
+    print(f"Courier {courier_id} updated: {courier['name']} ({courier['phone']}).")
+    
 
 def delete_courier(couriers):
+    
     view_couriers(couriers)
-    courier_to_delete = int(input('Enter the courier to delete: '))
-    index = courier_to_delete -1
-    couriers.pop(index)
-    print(f'Courier {courier_to_delete} deleted')
+    
+    user_input = input("Enter the ID of the courier to delete: ")
+    if not user_input.isdigit():
+        print("Please enter a number.")
+        return
+    courier_id = int(user_input)
+    
+    courier = find_courier_by_id(couriers, courier_id)
+    if courier is None:
+        print(f"No courier found with ID {courier_id}.")
+        return
+    
+    name = courier["name"]
+    couriers.remove(courier)
+    print(f"{name} (ID {courier_id}) deleted.")
+    
+
