@@ -4,6 +4,7 @@ import couriers
 import file_handler
 import os
 from pathlib import Path
+import db
 
 def main_menu():
     """Main menu function"""
@@ -15,6 +16,9 @@ def main_menu():
 
 #Welcome message
 print("Welcome to your cafe")
+
+conn = db.get_connection()
+print("Database connected successfully!")
 
 #User choice
 print("Please choose one of the following options")
