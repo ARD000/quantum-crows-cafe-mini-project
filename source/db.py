@@ -26,7 +26,7 @@ def check_database():
 def get_all_products(conn):
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, name, price FROM products")
+            cur.execute("SELECT product_id, name, price FROM products")
             rows = cur.fetchall()
             return [{"id" : row[0], "name" : row[1], "price" : row[2]} for row in rows]
     except Exception as e: 
@@ -38,7 +38,7 @@ def insert_product(conn, name, price):
         with conn.cursor() as cur:
             cur.execute("INSERT INTO products (name, price) VALUES (%s, %s)", (name, price))
             conn.commit()
-            print(f"{name}added successfully")
+            print(f"{name} added successfully")
     except Exception as e:
         print(f"Error adding product {e}")
         
@@ -46,7 +46,7 @@ def update_product_in_db(conn, product_id, name, price):
     try:
         with conn.cursor() as cur:                                          
             cur.execute(
-                "UPDATE products SET name=%s, price=%s WHERE id=%s",       
+                "UPDATE products SET name=%s, price=%s WHERE product_id=%s",       
                 (name, price, product_id)                                   
             )
             conn.commit()                                                   
@@ -58,7 +58,7 @@ def delete_product_in_db(conn, product_id):
     try:
         with conn.cursor() as cur:                                          
             cur.execute(
-                "DELETE FROM products WHERE id=%s",                       
+                "DELETE FROM products WHERE product_id=%s",                       
                 (product_id,)                                               
             )
             conn.commit()                                                   
