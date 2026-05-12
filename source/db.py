@@ -33,12 +33,12 @@ def get_all_products(conn):
         print(f"Error fetching products: {e}")
         return []
     
-def insert_product(conn):
+def insert_product(conn, name, price):
     try:
         with conn.cursor() as cur:
             cur.execute("INSERT INTO products (name, price) VALUES (%s, %s)", (name, price))
             conn.commit()
-            print(f"[name] added successfully")
+            print(f"{name}added successfully")
     except Exception as e:
         print(f"Error adding product {e}")
         
@@ -58,7 +58,7 @@ def delete_product_in_db(conn, product_id):
     try:
         with conn.cursor() as cur:                                          
             cur.execute(
-                "DELETE FROM products WHERE id=%s",                         #
+                "DELETE FROM products WHERE id=%s",                       
                 (product_id,)                                               
             )
             conn.commit()                                                   
