@@ -1,5 +1,39 @@
 import csv
 
+# def open_product_file(filename):
+#     products = []
+
+#     try:
+#         with open(filename, "r", newline="") as file:
+#             reader = csv.DictReader(file)
+
+#             for row in reader:
+#                 try:
+#                     products.append({
+#                         'id': int(row['id']),
+#                         'name': row['name'].strip().lower(),
+#                         'price': float(row['price'])
+#                     })
+#                 except (ValueError, KeyError):
+#                     continue
+
+#     except FileNotFoundError:
+#         print("File not found.")
+#     return products
+
+# #Save onto products.csv file
+# def save_product_file(filename, product_list): 
+#     try:
+#         with open(filename, "w", newline="") as file:
+#             fieldnames = ['id', 'name', 'price']
+#             writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+#             writer.writeheader()
+#             writer.writerows(product_list)
+
+#     except Exception as e:
+#             print(f"Error saving file: {e}")
+
 
 #Load orders file
 def open_order_file(filename):
