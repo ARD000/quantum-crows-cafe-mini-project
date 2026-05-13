@@ -1,12 +1,9 @@
-#Pass parameter directly into function instead of leaving it empty as products is a global variable. 
-#.lower() to turn the input lowercase for consistency argh!s
-# if product not already in the list then add the product name into the list
-# if already in list then display product name already exits
+import db
 
-def products_menu(products):
+def products_menu(conn):
     menu_choice = -1
     while menu_choice != 0:
-        
+
         print("0 - Return to Main Menu")
         print("1 - Print Products List")
         print("2 - Create New Product")
@@ -23,178 +20,133 @@ def products_menu(products):
             case 0:
                 print("Return to Main Menu")
             case 1:
-                print("View Products List")
-                view_products(products)
+                view_products(conn)
             case 2:
-                print("Create New Product")
-                add_product(products)
+                add_product(conn)
             case 3:
-                print("Update Existing Product")
-                update_product(products)
+                update_product(conn)
             case 4:
-                print("Delete Product")
-                delete_product(products)
+                delete_product(conn)
             case _:
                 print("Invalid Choice")
 
 
-##The function below automatically assigns an ID value to each new product, 
-#In order to make each product locatable, especially in csv file, without relaying on indexing
-
-def get_next_id(products):
-    ids = []
+def select_product(conn):
+    view_products(conn)
+    product_id = input("Enter product ID: ").strip()
+    products = db.get_all_products(conn)
     for p in products:
-        try:
-            ids.append(int(p["id"]))
-        except (ValueError, KeyError):
-            continue
-    return max(ids) + 1 if ids else 1
+        if str(p['id']) == product_id:
+            return p
+    print("Product not found.")
+    return None
 
 
-##This is an updated version of a funtion that adds products as dictionaries, instead of strings
-def add_product(products):
-
-    product_name = input("Please enter product name: ").strip().lower()
-
-    if not product_name.strip():
-        print("Product name cannot be empty.")
-        return
-
-    if any(p["name"] == product_name for p in products):
-        print("This product already exist.")
-        return
-    
-    while True:
-        try:
-            product_price = float(input("Please enter a price of this product: "))
-            break
-        except ValueError:
-            print("Invalid price. Please enter a numeric value (e.g. 3.99).")
-        
-    product = {
-        'id': get_next_id(products),
-        'name': product_name,
-        'price': product_price
-    }
-
-    products.append(product)
-    print(f"{product_name} added with ID {product['id']}.")
-
-    
-# Input product name and its price, check by product name, if product already exists in the list. If it doesn't, add it as new. 
-# If the new added product is already in the list, notify user it already exists.
-#.lower() to ensure formatting is standard across.
-
-def delete_product(products):
-    if not products:
-        print("There are no products to delete.")
-        return
-    
-    view_products(products)
-    product_id = input("Enter product ID to delete: ")
-    product = next((p for p in products if str(p['id']) == product_id), None)
-
-    if not product:
-        print("Product not found.")
-        return
-    
-    while True:
-        confirm = input(
-            f"Are you sure you want to delete {product['name']}? y/n"
-        ).lower()
-
-        match confirm:
-            case "y":
-                products.remove(product)
-                print(f"{product['name']} has been deleted.")
-                break
-
-            case "n":
-                print("Delete product cancelled. No product has been deleted.")
-                break
-            
-            case _:
-                print("Invalid input. Press Y for Yes, or N for No.")
-
-
-#This function handles deleting products, handles wrong inputs and asks for confirmation with deleting.
-
-def view_products(products):
+def view_products(conn):
+    products = db.get_all_products(conn)
     if not products:
         print("No products available.")
         return
     for product in products:
         print(f"ID: {product['id']} | Name: {product['name']} | Price: {product['price']}")
 
-#The function above allows the user to view the product in a dictionary format.
 
-def update_product(products):
-    if not products:
-        print("There are no products to update")
+def add_product(conn):
+    product_name = input("Please enter product name: ").strip().lower()
+
+    if not product_name:
+        print("Product name cannot be empty.")
         return
 
-    view_products(products)
+    existing = db.get_all_products(conn)
+    for p in existing:
+        if p["name"] == product_name:
+            print("This product already exists.")
+            return
 
-    product_id = input("Enter product ID to update: ")
-
-    product = next((p for p in products if str(p['id']) == product_id), None)
-
-    if not product: 
-        print("Product not found.")
-        return
-    
     while True:
-        name_choice = input("Do you want to change the name? y/n").lower()
+        try:
+            product_price = float(input("Please enter a price of this product: "))
+            if product_price < 0:
+                print("Product price cannot be less than 0.")
+                continue
+            break
+        except ValueError:
+            print("Invalid price. Please enter a numeric value (e.g. 3.99).")
 
+    db.insert_product(conn, product_name, product_price)
+
+
+def get_new_name(conn, current_name, product_id):
+    while True:
+        name_choice = input("Do you want to change the name? y/n ").lower()
         match name_choice:
             case "y":
                 new_name = input("Enter new product name: ").strip().lower()
                 if not new_name:
-                    print("New product name can not be empty.")
-                elif any(
-                    p['name'] == new_name and p['id'] != product['id']
-                    for p in products
-                ):
-                    print("A product with this name already exists.")
+                    print("Name cannot be empty.")
                 else:
-                    product['name'] = new_name
-                    print("Name updated.")
-                    break
-
-            case "n": 
-                print("Name not changed.")
-                break
-
+                    products = db.get_all_products(conn)
+                    name_taken = False
+                    for p in products:
+                        if p['name'] == new_name and str(p['id']) != product_id:
+                            name_taken = True
+                            break
+                    if name_taken:
+                        print("A product with this name already exists.")
+                    else:
+                        return new_name
+            case "n":
+                return current_name
             case _:
                 print("Invalid input. Press Y for Yes, or N for No.")
 
-    while True:
-        price_choice = input("Do you want to change the price? y/n").lower()
 
+def get_new_price(current_price):
+    while True:
+        price_choice = input("Do you want to change the price? y/n ").lower()
         match price_choice:
             case "y":
                 while True:
                     try:
                         new_price = float(input("Enter new product price: "))
                         if new_price < 0:
-                            print("Price can not be negative.")
+                            print("Price cannot be negative.")
                             continue
-                        product['price'] = new_price
-                        print("Price updated.")
-                        break
-
+                        return new_price
                     except ValueError:
-                        print("Invalid price entered. Price not updated")
-                break
-                
-            case "n": 
-                print("Price not changed.")
-                break
+                        print("Invalid price. Please enter a numeric value.")
+            case "n":
+                return current_price
             case _:
                 print("Invalid input. Press Y for Yes, or N for No.")
 
-    print("Changes have been made.")
 
-#The function above handles updating name and price of a product, asking user which
-#value should be updated; it let's user choose, update the value 
-#It prevents programme from crashing, in case the user inputs anything that isn't expected.
+def update_product(conn):
+    product = select_product(conn)
+    if not product:
+        return
+
+    product_id = str(product['id'])
+    new_name = get_new_name(conn, product['name'], product_id)
+    new_price = get_new_price(product['price'])
+
+    db.update_product_in_db(conn, product_id, new_name, new_price)
+
+
+def delete_product(conn):
+    product = select_product(conn)
+    if not product:
+        return
+
+    while True:
+        confirm = input(f"Are you sure you want to delete {product['name']}? y/n ").lower()
+        match confirm:
+            case "y":
+                db.delete_product_in_db(conn, product['id'])
+                break
+            case "n":
+                print("Delete cancelled.")
+                break
+            case _:
+                print("Invalid input. Press Y for Yes, or N for No.")
