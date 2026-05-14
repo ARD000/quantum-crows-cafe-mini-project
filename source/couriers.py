@@ -1,4 +1,6 @@
-def couriers_menu(couriers):
+import db
+
+def couriers_menu(conn):
     menu_choice = -1
 
     while menu_choice !=0:
@@ -15,25 +17,33 @@ def couriers_menu(couriers):
             case 0:
                 print("Returning to the main menu...")
             case 1:
-                view_couriers(couriers)
+                view_couriers(conn)
             case 2:
-                add_couriers(couriers)
+                add_couriers(conn)
             case 3:
-                update_couriers(couriers)
+                update_couriers(conn)
             case 4:
                 try:
-                    delete_courier(couriers)
+                    delete_courier(conn)
                 except Exception as e:
                     print(f"The exception is {e}")
             case _:
                 print("Invalid menu choice.")
                 
-def view_couriers(couriers):
+def view_couriers(conn):
+    #if not couriers:
+    #    print("There are no couriers yet")
+    #    return
+    #for courier in couriers:
+    #    print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone"]}")
+
+    couriers = db.get_all_couriers(conn)
     if not couriers:
-        print("There are no couriers yet")
+        print("No couriers available!")
         return
+
     for courier in couriers:
-        print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone"]}")
+        print(f"ID: {courier['id']} Name: {courier['name']} Phone {courier['phone']}")
 
 def next_id(items):
     if not items:
