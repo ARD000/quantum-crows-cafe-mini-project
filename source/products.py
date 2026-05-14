@@ -47,8 +47,9 @@ def view_products(conn):
     if not products:
         print("No products available.")
         return
+    # quantity is now shown alongside id, name, and price
     for product in products:
-        print(f"ID: {product['id']} | Name: {product['name']} | Price: {product['price']}")
+        print(f"ID: {product['id']} | Name: {product['name']} | Price: £{product['price']:.2f} | Quantity: {product['quantity']}")
 
 
 def add_product(conn):
@@ -66,7 +67,7 @@ def add_product(conn):
 
     while True:
         try:
-            product_price = float(input("Please enter a price of this product: "))
+            product_price = float(input("Please enter a price for this product: "))
             if product_price < 0:
                 print("Product price cannot be less than 0.")
                 continue
@@ -74,7 +75,18 @@ def add_product(conn):
         except ValueError:
             print("Invalid price. Please enter a numeric value (e.g. 3.99).")
 
-    db.insert_product(conn, product_name, product_price)
+    # added quantity prompt - staff need to set initial stock when creating a product
+    while True:
+        try:
+            product_quantity = int(input("Please enter the initial quantity: "))
+            if product_quantity < 0:
+                print("Quantity cannot be negative.")
+                continue
+            break
+        except ValueError:
+            print("Invalid quantity. Please enter a whole number.")
+
+    db.insert_product(conn, product_name, product_price, product_quantity)
 
 
 def get_new_name(conn, current_name, product_id):
@@ -122,6 +134,27 @@ def get_new_price(current_price):
                 print("Invalid input. Press Y for Yes, or N for No.")
 
 
+# added alongside get_new_name and get_new_price so updating a product covers all three fields
+def get_new_quantity(current_quantity):
+    while True:
+        qty_choice = input("Do you want to change the quantity? y/n ").lower()
+        match qty_choice:
+            case "y":
+                while True:
+                    try:
+                        new_qty = int(input("Enter new quantity: "))
+                        if new_qty < 0:
+                            print("Quantity cannot be negative.")
+                            continue
+                        return new_qty
+                    except ValueError:
+                        print("Invalid quantity. Please enter a whole number.")
+            case "n":
+                return current_quantity
+            case _:
+                print("Invalid input. Press Y for Yes, or N for No.")
+
+
 def update_product(conn):
     product = select_product(conn)
     if not product:
@@ -130,8 +163,10 @@ def update_product(conn):
     product_id = str(product['id'])
     new_name = get_new_name(conn, product['name'], product_id)
     new_price = get_new_price(product['price'])
+    # quantity update is now part of the standard update flow, no separate menu option needed
+    new_quantity = get_new_quantity(product['quantity'])
 
-    db.update_product_in_db(conn, product_id, new_name, new_price)
+    db.update_product_in_db(conn, product_id, new_name, new_price, new_quantity)
 
 
 def delete_product(conn):
