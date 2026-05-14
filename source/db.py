@@ -65,3 +65,16 @@ def delete_product_in_db(conn, product_id):
             print(f"Product {product_id} deleted successfully.")
     except Exception as e:
         print(f"Error deleting product: {e}")
+
+#Couriers
+def get_all_couriers(conn):
+    try:
+        with conn.cursor() as cur:
+            #cur.execute("SELECT product_id, name, price FROM products")
+            cur.execute("SELECT courier_id, name, phone FROM couriers")
+            rows = cur.fetchall()
+
+            return [{"id" : row[0], "name" : row[1], "phone" : row[2]} for row in rows]
+    except Exception as e: 
+        print(f"Error fetching couriers: {e}")
+        return []

@@ -36,11 +36,11 @@ order_list = []
 #The below line is better since it will always find the project root directory
 # products_file_path = Path(__file__).resolve().parent.parent / "data" / "products.csv"
 orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.csv"
-courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.csv"
+#courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.csv"
 
 
 # product_list = file_handler.open_product_file(products_file_path)
-courier_list = file_handler.open_courier_file(courier_file_path)
+#courier_list = file_handler.open_courier_file(courier_file_path)
 order_list = file_handler.open_order_file(orders_file_path)
 
 print("loaded files")
@@ -57,11 +57,11 @@ while (menu_choice != 0):
         case 2:
             orders.order_menu(order_list, [], courier_list)
         case 3:
-            couriers.couriers_menu(courier_list)
+            couriers.couriers_menu(conn)
             print("Couriers Menu")
         case _:                                             
             print("Invalid menu choice")
 
 # file_handler.save_product_file(products_file_path, product_list)
-file_handler.save_couriers_file(courier_file_path, courier_list)
+#file_handler.save_couriers_file(courier_file_path, courier_list)
 file_handler.save_order_file(orders_file_path, order_list)
