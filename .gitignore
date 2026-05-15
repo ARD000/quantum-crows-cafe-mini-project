@@ -2,5 +2,6 @@
 __pycache__/
 *.pyc
 *.txt
+!requirements.txt
 *.csv
 .env
