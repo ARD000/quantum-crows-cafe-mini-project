@@ -55,7 +55,7 @@ while (menu_choice != 0):
         case 1:
             products.products_menu(conn)
         case 2:
-            orders.order_menu(conn, order_list, courier_list)
+            orders.order_menu(conn, order_list)
         case 3:
             couriers.couriers_menu(conn)
             print("Couriers Menu")

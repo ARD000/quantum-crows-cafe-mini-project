@@ -93,10 +93,46 @@ def get_all_couriers(conn):
     try:
         with conn.cursor() as cur:
             #cur.execute("SELECT product_id, name, price FROM products")
-            cur.execute("SELECT courier_id, name, phone FROM couriers")
+            cur.execute("SELECT courier_id, name, phone FROM couriers ORDER BY courier_id ASC")
             rows = cur.fetchall()
 
             return [{"id" : row[0], "name" : row[1], "phone" : row[2]} for row in rows]
     except Exception as e: 
         print(f"Error fetching couriers: {e}")
         return []
+    
+def insert_courier(conn, name, phone):    
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO couriers (name, phone) VALUES (%s, %s)",
+                (name, phone)
+            )
+            conn.commit()
+            print(f"{name} added successfully")
+    except Exception as e:
+        print(f"Error adding product {e}")
+
+def delete_courier_in_db(conn, courier_id):
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM couriers WHERE courier_id=%s",
+                (courier_id,)
+            )
+            conn.commit()
+            print(f"Courier {courier_id} deleted successfully.")
+    except Exception as e:
+        print(f"Error deleting courier: {e}")
+
+def update_courier_in_db(conn, courier_id, name, phone):
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE couriers SET name=%s, phone=%s WHERE courier_id=%s",
+                (name, phone, courier_id)
+            )
+            conn.commit()
+            print(f"Courier {courier_id} updated successfully.")
+    except Exception as e:
+        print(f"Error updating courier: {e}")

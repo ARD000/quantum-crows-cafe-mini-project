@@ -1,7 +1,7 @@
 import db
-
+import couriers
 #order_menu now takes conn as its first argument so we can hit the DB for stock checks
-def order_menu(conn, orders, couriers):
+def order_menu(conn, orders):
     """Order Menu"""
     menu_choice = -1
     while menu_choice != 0:
@@ -23,7 +23,7 @@ def order_menu(conn, orders, couriers):
                 view_orders(orders)
             case 2:
                 print("Create New Order")
-                add_order(conn, orders, couriers)
+                add_order(conn, orders)
             case 3:
                 print("Update Existing Order Status")
                 update_existing_order_status(orders)
@@ -76,15 +76,7 @@ def _select_product_with_stock(conn):
             print("Invalid input. Please enter a whole number.")
 
 
-def select_courier(couriers):  #Added select courier function to select courier name with its index
-    for index, courier in enumerate(couriers):
-        print(f"{index + 1} - {courier}")
-    chosen_courier = int(input("Select Courier by Number From The List: "))
-    if 1 <= chosen_courier <= len(couriers):
-        return couriers[chosen_courier -1]
-    print(f"Please enter a number between 1 and {len(couriers)}.")
-
-def add_order(conn, orders, couriers):
+def add_order(conn, orders):
 
     customer_name = input("Enter customer name here: ").title()
     customer_address = input("Enter customer address here: ").title()
@@ -117,7 +109,7 @@ def add_order(conn, orders, couriers):
         "customer_address": customer_address,
         "customer_phone": customer_phone,
         "products": basket,
-        "courier": select_courier(couriers),
+        "courier": couriers.select_courier(couriers),
         "status" : order_status[0]
     }
     orders.append(order)

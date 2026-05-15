@@ -31,12 +31,6 @@ def couriers_menu(conn):
                 print("Invalid menu choice.")
                 
 def view_couriers(conn):
-    #if not couriers:
-    #    print("There are no couriers yet")
-    #    return
-    #for courier in couriers:
-    #    print(f"ID: {courier["id"]} - {courier["name"]} {courier["phone"]}")
-
     couriers = db.get_all_couriers(conn)
     if not couriers:
         print("No couriers available!")
@@ -54,74 +48,127 @@ def next_id(items):
         ids.append(item["id"])
     return max(ids) + 1
 
-def add_couriers(couriers):
+def add_couriers(conn):
 
-    name = input("Enter new courier name: ").title()
-    phone = input("Enter courier phone number: ")
+    courier_name = input("Enter courier name: ")
+    courier_phone = input("Enter courier phone: ")
     
-    for c in couriers:
-        if c["name"] == name and c["phone"] == phone:
-            print("A courier with these details already exists")
+    existing = db.get_all_couriers(conn)
+
+    for c in existing:
+        if c["name"] == courier_name:
+            print("This courier already exists!")
             return
-        
-    courier = {
-        "id" : next_id(couriers),
-        "name" : name,
-        "phone": phone
-    }
-    
-    couriers.append(courier)
-    print(f"{name} has been added to the list with {courier['id']}.")
 
-def find_courier_by_id(couriers, courier_id):
-    for c in couriers:
-        if c["id"] == courier_id:
-            return c
-    return None
+    db.insert_courier(conn, courier_name, courier_phone)
+    print(f"{courier_name} has been added to the list.")
 
-def update_couriers(couriers):
-    
-    view_couriers(couriers)
-    
-    user_input = input("Enter the ID of a courier you want to update: ")
-    if not user_input.isdigit():
-        print("Please enter a number")
-        return
-    courier_id = int(user_input)
-    
-    courier = find_courier_by_id(couriers, courier_id)
-    if courier is None:
-        print(f"No courier found with id{courier_id}")
-        return
-    
-    new_name = input(f"New name (current: {courier['name']}, blank to keep): ").title()
-    if new_name:
-        courier["name"] = new_name
-    
-    new_phone = input(f"New phone (current: {courier['phone']}, blank to keep): ")
-    if new_phone:
-        courier["phone"] = new_phone
-    
-    print(f"Courier {courier_id} updated: {courier['name']} ({courier['phone']}).")
-    
+    def find_courier_by_id(couriers, courier_id):
+        for c in couriers:
+            if c["id"] == courier_id:
+                return c
+        return None
 
-def delete_courier(couriers):
+def update_couriers(conn):
     
-    view_couriers(couriers)
-    
-    user_input = input("Enter the ID of the courier to delete: ")
-    if not user_input.isdigit():
-        print("Please enter a number.")
+    courier = select_courier(conn)
+    if not courier:
         return
-    courier_id = int(user_input)
-    
-    courier = find_courier_by_id(couriers, courier_id)
-    if courier is None:
-        print(f"No courier found with ID {courier_id}.")
-        return
-    
-    name = courier["name"]
-    couriers.remove(courier)
-    print(f"{name} (ID {courier_id}) deleted.")
-    
 
+    courier_id = str(courier['id'])
+    new_name = get_new_courier_name(conn, courier['name'], courier_id)
+    new_phone = get_new_courier_phone(conn, courier['phone'], courier_id)
+    
+    db.update_courier_in_db(conn, courier_id, new_name, new_phone)
+    
+def select_courier(conn):
+    
+    view_couriers(conn)
+
+    courier_id = input("Enter courier ID: ").strip()
+    couriers = db.get_all_couriers(conn)
+    for p in couriers:
+        if str(p['id']) == courier_id:
+            return p
+    print("Courier not found.")
+    return None    
+    
+def update_product(conn):
+    courier = select_courier(conn)
+    if not courier:
+        return
+
+    courier_id = str(courier['id'])
+    new_name = get_new_courier_name(conn, courier['name'], courier_id)
+    new_phone = get_new_courier_phone(conn, courier['phone'], courier_id)
+    
+    db.update_courier_in_db(conn, courier_id, new_name, new_phone)
+
+
+def delete_courier(conn):
+    
+    courier = select_courier(conn)
+    if not courier:
+        return
+
+    print(courier)
+
+    while True:
+        confirm = input(f"Are you sure you want to delete {courier['name']}? y/n ").lower()
+        match confirm:
+            case "y":
+                db.delete_courier_in_db(conn, courier['id'])
+                break
+            case "n":
+                print("Delete cancelled.")
+                break
+            case _:
+                print("Invalid input. Press Y for Yes, or N for No.")
+
+def get_new_courier_name(conn, current_name, courier_id):
+    while True:
+        name_choice = input("Do you want to change the name? y/n ").lower()
+        match name_choice:
+            case "y":
+                new_name = input("Enter new courier name: ").strip().lower()
+                if not new_name:
+                    print("Name cannot be empty.")
+                else:
+                    couriers = db.get_all_couriers(conn)
+                    name_taken = False
+                    for p in couriers:
+                        if p['name'] == new_name and str(p['id']) != courier_id:
+                            name_taken = True
+                            break
+                    if name_taken:
+                        print("A courier with this name already exists.")
+                    else:
+                        return new_name
+            case "n":
+                return current_name
+            case _:
+                print("Invalid input. Press Y for Yes, or N for No.")
+
+def get_new_courier_phone(conn, current_phone, courier_id):
+    while True:
+        phone_choice = input("Do you want to change the phone number? y/n ").lower()
+        match phone_choice:
+            case "y":
+                new_phone = input("Enter new courier phone: ").strip().lower()
+                if not new_phone:
+                    print("Phone cannot be empty.")
+                else:
+                    couriers = db.get_all_couriers(conn)
+                    phone_taken = False
+                    for p in couriers:
+                        if p['phone'] == new_phone and str(p['id']) != courier_id:
+                            phone_taken = True
+                            break
+                    if phone_taken:
+                        print("A courier with this name already exists.")
+                    else:
+                        return new_phone
+            case "n":
+                return current_phone
+            case _:
+                print("Invalid input. Press Y for Yes, or N for No.")
