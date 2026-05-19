@@ -49,7 +49,7 @@ def view_products(conn):
         return
     # quantity is now shown alongside id, name, and price
     for product in products:
-        print(f"ID: {product['id']} | Name: {product['name']} | Price: £{product['price']:.2f} | Quantity: {product['quantity']}")
+        print(f"ID: {product['id']} | Name: {product['product_name']} | Price: £{product['product_price']:.2f} | Quantity: {product['quantity']}")
 
 
 def add_product(conn):
@@ -61,7 +61,7 @@ def add_product(conn):
 
     existing = db.get_all_products(conn)
     for p in existing:
-        if p["name"] == product_name:
+        if p['product_name'] == product_name:
             print("This product already exists.")
             return
 
@@ -161,8 +161,8 @@ def update_product(conn):
         return
 
     product_id = str(product['id'])
-    new_name = get_new_name(conn, product['name'], product_id)
-    new_price = get_new_price(product['price'])
+    new_name = get_new_name(conn, product['product_name'], product_id)
+    new_price = get_new_price(product['product_price'])
     # quantity update is now part of the standard update flow, no separate menu option needed
     new_quantity = get_new_quantity(product['quantity'])
 
@@ -175,10 +175,10 @@ def delete_product(conn):
         return
 
     while True:
-        confirm = input(f"Are you sure you want to delete {product['name']}? y/n ").lower()
+        confirm = input(f"Are you sure you want to delete {product['product_name']}? y/n ").lower()
         match confirm:
             case "y":
-                db.delete_product_in_db(conn, product['id'])
+                db.delete_product_in_db(conn, product['product_id'])
                 break
             case "n":
                 print("Delete cancelled.")
