@@ -109,7 +109,7 @@ def add_order(conn, orders):
         "customer_address": customer_address,
         "customer_phone": customer_phone,
         "products": basket,
-        "courier": couriers.select_courier(couriers),
+        "courier": couriers.select_courier(conn),
         "status" : order_status[0]
     }
     orders.append(order)
