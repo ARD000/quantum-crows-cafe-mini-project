@@ -18,3 +18,4 @@ def test_next_id_returns_max_plus_one():
     # should return one higher than the highest existing id
     items = [{"id": 1}, {"id": 3}, {"id": 2}]
     assert couriers.next_id(items) == 4
+    
