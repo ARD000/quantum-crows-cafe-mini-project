@@ -26,12 +26,22 @@ def check_database():
 # ALTER TABLE products ADD COLUMN quantity INTEGER NOT NULL DEFAULT 0;
 
 def get_all_products(conn):
-    # updated to include quantity so the rest of the app can read stock levels
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT product_id, name, price, quantity FROM products")
+            cur.execute("""
+                SELECT product_id, product_name, product_price, quantity
+                FROM products
+            """)
             rows = cur.fetchall()
-            return [{"id": row[0], "name": row[1], "price": row[2], "quantity": row[3]} for row in rows]
+            return [
+                {
+                    "id": row[0],
+                    "product_name": row[1],
+                    "product_price": row[2],
+                    "quantity": row[3]
+                }
+                for row in rows
+            ]
     except Exception as e:
         print(f"Error fetching products: {e}")
         return []
@@ -42,7 +52,7 @@ def insert_product(conn, name, price, quantity):
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO products (name, price, quantity) VALUES (%s, %s, %s)",
+                "INSERT INTO products (product_name, product_price, quantity) VALUES (%s, %s, %s)",
                 (name, price, quantity)
             )
             conn.commit()
@@ -68,11 +78,20 @@ def decrement_product_quantity(conn, product_id, amount):
     # called when a product is added to an order - reduces stock in the DB straight away
     try:
         with conn.cursor() as cur:
-            cur.execute(
-                "UPDATE products SET quantity = quantity - %s WHERE product_id=%s",
-                (amount, product_id)
-            )
-            conn.commit()
+            cur.execute("""
+                UPDATE products
+                SET quantity = quantity - %s
+                WHERE product_id = %s
+                AND quantity >= %s
+            """, (
+                amount,
+                product_id,
+                amount
+            ))
+
+            if cur.rowcount == 0:
+                raise Exception("Not enough stock available.")
+            
     except Exception as e:
         print(f"Error decrementing quantity: {e}")
 
@@ -136,3 +155,199 @@ def update_courier_in_db(conn, courier_id, name, phone):
             print(f"Courier {courier_id} updated successfully.")
     except Exception as e:
         print(f"Error updating courier: {e}")
+
+def get_all_orders(conn):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    o.order_id,
+                    o.customer_name,
+                    o.customer_address,
+                    o.customer_phone,
+                    c.name AS courier_name,
+                    os.status_name,
+                    p.product_name AS product_name,
+                    oi.quantity
+
+                FROM orders o
+
+                LEFT JOIN couriers c
+                    ON o.courier_id = c.courier_id
+
+                LEFT JOIN order_status os
+                    ON o.status_id = os.status_id
+
+                LEFT JOIN order_items oi
+                    ON o.order_id = oi.order_id
+
+                LEFT JOIN products p
+                    ON oi.product_id = p.product_id
+
+                ORDER BY o.order_id ASC
+            """)
+#This SQL schema is used to join all related order tables together so each order has:
+#Customer information, courier, status of the order and the products ordered
+
+            rows = cur.fetchall()
+            orders = {}
+
+#Dictionary used for grouping multiple products in the same order
+            for row in rows:
+                order_id = row[0]
+                if order_id not in orders:
+#This creates the order entry
+                    orders[order_id] = {
+                        "id": row[0],
+                        "customer_name": row[1],
+                        "customer_address": row[2],
+                        "customer_phone": row[3],
+                        "courier": row[4],
+                        "status": row[5],
+                        "products": []
+                    }
+#Adding each product that is linked to this order
+                if row[6]:
+                    product_display = f"{row[6]} x{row[7]}"
+                    orders[order_id]["products"].append(product_display)
+#Converting dictionary into a list for user's friendly interface
+            return list(orders.values())
+
+    except Exception as e:
+        print(f"Error fetching orders: {e}")
+        return []
+    
+def insert_order(conn,
+                 customer_name,
+                 customer_address,
+                 customer_phone,
+                 courier_id,
+                 status_id):
+    
+#Inserting a new order into the orders table
+#RETURNING order_id back to the user for confirmation
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO orders
+                (
+                    customer_name,
+                    customer_address,
+                    customer_phone,
+                    courier_id,
+                    status_id
+                )
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING order_id
+            """,
+            (
+                customer_name,
+                customer_address,
+                customer_phone,
+                courier_id,
+                status_id
+            ))
+            order_id = cur.fetchone()[0]
+            conn.commit()
+            return order_id
+    except Exception as e:
+        print(f"Error creating order: {e}")
+
+def insert_order_item(conn, order_id, product_id, quantity):
+    try:
+        with conn.cursor() as cur:
+
+#Links a product to an order, stores how many products were ordered in quantity
+            cur.execute("""
+                INSERT INTO order_items
+                (
+                    order_id,
+                    product_id,
+                    quantity
+                )
+                VALUES (%s, %s, %s)
+            """,
+            (
+                order_id,
+                product_id,
+                quantity
+            ))
+            conn.commit()
+    except Exception as e:
+        print(f"Error adding order item: {e}")
+
+def delete_order_in_db(conn, order_id):
+    try:
+        with conn.cursor() as cur:
+
+#order_items must be deleted first, because they depend on the order_id foreign key
+            cur.execute(
+                "DELETE FROM order_items WHERE order_id=%s",
+                (order_id,)
+            )
+#This deletes the whole order entry afterwards
+            cur.execute(
+                "DELETE FROM orders WHERE order_id=%s",
+                (order_id,)
+            )
+            conn.commit()
+    except Exception as e:
+        print(f"Error deleting order: {e}")
+
+def get_all_order_statuses(conn):
+    try:
+        with conn.cursor() as cur:
+
+#This gets all hard-coded statuses available to the user and shows it
+            cur.execute("""
+                SELECT status_id, status_name
+                FROM order_status
+                ORDER BY status_id ASC
+            """)
+            rows = cur.fetchall()
+            return [
+                {
+                    "id": row[0],
+                    "name": row[1]
+                }
+                for row in rows
+            ]
+    except Exception as e:
+        print(f"Error fetching order statuses: {e}")
+        return []
+    
+def update_order_status(conn, order_id, status_id):
+    try:
+        with conn.cursor() as cur:
+
+#The function lets user update status-only of the order
+            cur.execute(
+                """
+                UPDATE orders
+                SET status_id=%s
+                WHERE order_id=%s
+                """,
+                (status_id, order_id)
+            )
+
+            conn.commit()
+    except Exception as e:
+        print(f"Error updating order status: {e}")
+
+def get_product_id_by_name(conn, name):
+    try:
+        with conn.cursor() as cur:
+
+#This function finds product_id using the product's name
+#It's only used to update the products inside an existing order
+            cur.execute("""
+                SELECT product_id
+                FROM products
+                WHERE product_name = %s
+            """, (name,))
+            result = cur.fetchone()
+#Shows the ID only if it finds one, if it doesn't it returns nothing
+            return result[0] if result else None
+    except Exception as e:
+        print(e)
+        return None

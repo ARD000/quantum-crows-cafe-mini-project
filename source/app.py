@@ -35,15 +35,15 @@ order_list = []
 #I wanted to use the above. This will depend on where you run app.py from, so I needed to do "cd quantum-crows-cafe-mini-project/source/" before running for this to work. 
 #The below line is better since it will always find the project root directory
 # products_file_path = Path(__file__).resolve().parent.parent / "data" / "products.csv"
-orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.csv"
+#orders_file_path = Path(__file__).resolve().parent.parent / "data" / "orders.csv"
 #courier_file_path = Path(__file__).resolve().parent.parent / "data" / "couriers.csv"
 
 
-# product_list = file_handler.open_product_file(products_file_path)
+#product_list = file_handler.open_product_file(products_file_path)
 #courier_list = file_handler.open_courier_file(courier_file_path)
-order_list = file_handler.open_order_file(orders_file_path)
+#order_list = file_handler.open_order_file(orders_file_path)
 
-print("loaded files")
+#print("loaded files")
 
 while (menu_choice != 0):
     menu_choice = main_menu()
@@ -55,7 +55,7 @@ while (menu_choice != 0):
         case 1:
             products.products_menu(conn)
         case 2:
-            orders.order_menu(conn, order_list)
+            orders.order_menu(conn)
         case 3:
             couriers.couriers_menu(conn)
             print("Couriers Menu")
@@ -64,4 +64,4 @@ while (menu_choice != 0):
 
 # file_handler.save_product_file(products_file_path, product_list)
 #file_handler.save_couriers_file(courier_file_path, courier_list)
-file_handler.save_order_file(orders_file_path, order_list)
+#file_handler.save_order_file(orders_file_path, order_list)
