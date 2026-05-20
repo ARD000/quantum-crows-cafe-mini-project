@@ -5,6 +5,7 @@ import file_handler
 import os
 from pathlib import Path
 import db
+import export
 
 def main_menu():
     """Main menu function"""
@@ -12,6 +13,7 @@ def main_menu():
     print("1: Products Menu")
     print("2: Orders Menu")
     print("3: Couriers Menu")
+    print("4: Export Data to a CSV file")
     try:
         return int(input("Enter your choice: "))
     except ValueError:
@@ -62,6 +64,8 @@ while (menu_choice != 0):
             orders.order_menu(conn)
         case 3:
             couriers.couriers_menu(conn)
+        case 4:
+            export.export_all_data(conn)
         case _:                                             
             print("Invalid menu choice")
 
