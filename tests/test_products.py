@@ -6,11 +6,6 @@ import os
 # sys.path.insert(0, ...) tells Python to look there when resolving imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'source'))
 
-# MagicMock: a fake object we can pass in place of a real db connection
-# mocker is NOT imported here — pytest-mock makes it available automatically as a fixture,
-# just like capsys. You just add it as a function argument and pytest injects it for you.
-from unittest.mock import MagicMock
-
 import products
 
 
@@ -22,7 +17,7 @@ def test_view_products_empty(mocker, capsys):
     # return_value=[] makes the fake return an empty list whenever it is called
     mocker.patch('products.db.get_all_products', return_value=[])
 
-    conn = MagicMock()           # fake db connection — needed by the function signature but never actually used
+    conn = mocker.MagicMock()           # fake db connection — needed by the function signature but never actually used
     products.view_products(conn) # call the real function — it will hit the mock and get [] back
 
     output = capsys.readouterr().out          # grab everything printed to stdout during this test
@@ -36,7 +31,7 @@ def test_view_products_shows_products(mocker, capsys):
         {"id": 2, "name": "tea",    "price": 2.00, "quantity": 5}
     ])
 
-    conn = MagicMock()           # fake connection
+    conn = mocker.MagicMock()           # fake connection
     products.view_products(conn) # call the real function with our fake product data
 
     output = capsys.readouterr().out               # capture printed output
@@ -56,7 +51,7 @@ def test_add_product_empty_name(mocker, capsys):
     # we save the return value as mock_insert so we can call .assert_not_called() on it
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()          # fake connection
+    conn = mocker.MagicMock()          # fake connection
     products.add_product(conn)  # call the real function — it should bail out early due to empty name
 
     output = capsys.readouterr().out                       # capture printed output
@@ -76,7 +71,7 @@ def test_add_product_duplicate_name(mocker, capsys):
 
     mock_insert = mocker.patch('products.db.insert_product')  # watch for unwanted insert calls
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     output = capsys.readouterr().out
@@ -94,7 +89,7 @@ def test_add_product_negative_price(mocker, capsys):
     mocker.patch('products.db.get_all_products', return_value=[])  # no duplicates
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     output = capsys.readouterr().out
@@ -111,7 +106,7 @@ def test_add_product_invalid_price(mocker, capsys):
     mocker.patch('products.db.get_all_products', return_value=[])
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     output = capsys.readouterr().out
@@ -128,7 +123,7 @@ def test_add_product_negative_quantity(mocker, capsys):
     mocker.patch('products.db.get_all_products', return_value=[])
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     output = capsys.readouterr().out
@@ -145,7 +140,7 @@ def test_add_product_invalid_quantity(mocker, capsys):
     mocker.patch('products.db.get_all_products', return_value=[])
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     output = capsys.readouterr().out
@@ -160,7 +155,7 @@ def test_add_product_success(mocker):
     mocker.patch('products.db.get_all_products', return_value=[])  # no existing products
     mock_insert = mocker.patch('products.db.insert_product')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.add_product(conn)
 
     # assert_called_once_with checks: called exactly once AND with these exact arguments
@@ -173,7 +168,7 @@ def test_get_new_name_keep_current(mocker):
     # user says "n" → function should return the original name unchanged, no db call needed
     mocker.patch('builtins.input', return_value="n")
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.get_new_name(conn, "coffee", "1")  # pass current name and product id
 
     assert result == "coffee"  # original name returned as-is
@@ -185,7 +180,7 @@ def test_get_new_name_changed(mocker):
     mocker.patch('builtins.input', side_effect=["y", "latte"])
     mocker.patch('products.db.get_all_products', return_value=[])  # no other products to conflict with
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.get_new_name(conn, "coffee", "1")
 
     assert result == "latte"  # new name should be returned
@@ -203,7 +198,7 @@ def test_get_new_name_duplicate_then_keep(mocker):
         {"id": 2, "name": "tea", "price": 2.00, "quantity": 5}
     ])
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.get_new_name(conn, "coffee", "1")
 
     assert result == "coffee"  # original name kept after duplicate rejection
@@ -218,7 +213,7 @@ def test_get_new_name_empty_then_valid(mocker):
     mocker.patch('builtins.input', side_effect=["y", "", "y", "latte"])
     mocker.patch('products.db.get_all_products', return_value=[])
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.get_new_name(conn, "coffee", "1")
 
     assert result == "latte"  # valid name accepted on the second attempt
@@ -334,7 +329,7 @@ def test_select_product_found(mocker):
     ])
     mocker.patch('builtins.input', return_value="1")  # user types product id "1"
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.select_product(conn)
 
     # the product whose id matches "1" should be returned as a dict
@@ -348,7 +343,7 @@ def test_select_product_not_found(mocker, capsys):
     ])
     mocker.patch('builtins.input', return_value="99")  # id 99 doesn't exist
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     result = products.select_product(conn)
 
     output = capsys.readouterr().out
@@ -370,7 +365,7 @@ def test_delete_product_confirmed(mocker):
     ])
     mock_delete = mocker.patch('products.db.delete_product_in_db')  # watch for the delete call
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.delete_product(conn)
 
     # delete should have been called exactly once with the correct product id
@@ -386,7 +381,7 @@ def test_delete_product_cancelled(mocker, capsys):
     ])
     mock_delete = mocker.patch('products.db.delete_product_in_db')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.delete_product(conn)
 
     output = capsys.readouterr().out
@@ -403,7 +398,7 @@ def test_delete_product_not_found(mocker):
     ])
     mock_delete = mocker.patch('products.db.delete_product_in_db')
 
-    conn = MagicMock()
+    conn = mocker.MagicMock()
     products.delete_product(conn)
 
     mock_delete.assert_not_called()  # nothing to delete if product wasn't found
