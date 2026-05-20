@@ -3,5 +3,12 @@
     // Without this, VSCode underlines "import couriers" etc. in test files as unresolved
     // because the tests/ folder is not inside source/ — Pylance doesn't know where to find them.
     // This is a project-level setting so all teammates get the same fix automatically.
-    "python.analysis.extraPaths": ["source"]
+    "python.analysis.extraPaths": [
+        "source"
+    ],
+    "python.testing.pytestArgs": [
+        "tests"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
 }

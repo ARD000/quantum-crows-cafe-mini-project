@@ -29,15 +29,15 @@ def get_all_products(conn):
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT product_id, product_name, product_price, quantity
+                SELECT product_id, name, price, quantity
                 FROM products
             """)
             rows = cur.fetchall()
             return [
                 {
                     "id": row[0],
-                    "product_name": row[1],
-                    "product_price": row[2],
+                    "name": row[1],
+                    "price": row[2],
                     "quantity": row[3]
                 }
                 for row in rows
