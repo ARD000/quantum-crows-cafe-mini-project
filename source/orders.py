@@ -79,113 +79,86 @@ def _select_product_with_stock(conn):
 
 
 def add_order(conn):
-#This code collects customer details from the user for the new order
-    customer_name = input("Enter customer name here: ").title()
-    customer_address = input("Enter customer address here: ").title()
-    customer_phone = input("Enter customer phone number here: ")
+    customer_name = input(
+        "Enter customer name here: "
+    ).title()
+    customer_address = input(
+        "Enter customer address here: "
+    ).title()
+    customer_phone = input(
+        "Enter customer phone number here: "
+    )
     couriers_list = db.get_all_couriers(conn)
-#The last line gets all available couriers from the database
     if not couriers_list:
         print("No couriers available.")
         return
-#Display courier list to the user so the user can choose one
-    for c in couriers_list:
-        print(f"{c['id']} - {c['name']} ({c['phone']})")
+    for courier in couriers_list:
+        print(
+            f"{courier['id']} - "
+            f"{courier['name']} "
+            f"({courier['phone']})"
+        )
 
     courier_id = None
-#This is user input validation, checking if courier with this ID exist
     while courier_id is None:
         try:
-            selected = int(input("Select courier ID: "))
-            if any(c["id"] == selected for c in couriers_list):
+            selected = int(
+                input("Select courier ID: ")
+            )
+            if any(
+                c["id"] == selected
+                for c in couriers_list
+            ):
                 courier_id = selected
             else:
                 print("Invalid courier ID.")
         except ValueError:
             print("Enter a number.")
 
-    flag = True
     basket = []
-#Basket is used to store all products added to the order
-
-    while flag:
+    adding_products = True
+    while adding_products:
         product, qty = _select_product_with_stock(conn)
         if product is None or qty is None:
             break
-        # deduct from DB as soon as the item is added to the basket so stock stays accurate
         basket.append({
-            "product_id": product['id'],
+            "product_id": product["id"],
             "quantity": qty
         })
-
         while True:
-            another = input("Add another product? y/n: ").lower()
-
+            another = input(
+                "Add another product? y/n: "
+            ).lower()
             match another:
                 case "y":
                     break
                 case "n":
-                    flag = False
+                    adding_products = False
                     break
                 case _:
-                    print("Invalid input. Choose Y for Yes, or N for No.")
-
+                    print(
+                        "Invalid input. "
+                        "Choose Y or N."
+                    )
     if not basket:
         print("No products added. Order cancelled.")
         return
-#Preventing user from creating an empty order entry
-    with conn.cursor() as cursor:
 
-        try:
-#Making sure the main order record is inserted as first
-            cursor.execute("""
-                INSERT INTO orders (
-                    customer_name,
-                    customer_address,
-                    customer_phone,
-                    courier_id,
-                    status_id
-                )
-                VALUES (%s, %s, %s, %s, %s)
-                RETURNING order_id
-            """, (
-                customer_name,
-                customer_address,
-                customer_phone,
-                courier_id,
-                1
-            ))
-#This is used to capture the newly created ID for this order
-            order_id = cursor.fetchone()[0]
-#Inserts each item in the basket into the order_items table in the database
-            for item in basket:
-                    cursor.execute("""
-                        INSERT INTO order_items (
-                            order_id,
-                            product_id,
-                            quantity
-                        )
-                        VALUES (%s, %s, %s)
-                    """, (
-                        order_id,
-                        item["product_id"],
-                        item["quantity"]
-                    ))
-#This reduces the stock quantity for each purchased product
-            for item in basket:
-                db.decrement_product_quantity(
-                    conn,
-                    item["product_id"],
-                    item["quantity"]
-                )
-
-            conn.commit()
-            print("Order successfully added.")
-#Rollback option is used to prevent order being created partialy, if failed mid way
-        except Exception as e:
-            conn.rollback()
-            print(f"Order failed and was rolled back: {e}")
-            return
+    order_id = db.create_complete_order(
+        conn,
+        customer_name,
+        customer_address,
+        customer_phone,
+        courier_id,
+        basket
+    )
+    if order_id:
+        print(
+            f"Order successfully added. "
+            f"Order ID: {order_id}"
+        )
+    else:
+        print("Order creation failed.")
 
 
 def view_orders(conn):
@@ -299,18 +272,15 @@ def update_existing_order_status(conn):
     print(f"Order status updated to {selected_status['name']}")
 
 def update_existing_order(conn):
-#Getting all orders available for editting
     orders = db.get_all_orders(conn)
 
     if not orders:
         print("No orders available.")
         return
-    
-#Shows orders to the user
+    print("Existing Orders:")
+
     for order in orders:
         print(f"{order['id']} - {order['customer_name']}")
-
-#Select order option from the displayed list
     try:
         order_id = int(input("Enter order ID to update: "))
     except ValueError:
@@ -318,156 +288,139 @@ def update_existing_order(conn):
         return
 
     selected_order = None
-    for o in orders:
-        if o["id"] == order_id:
-            selected_order = o
-            break
 
+    for order in orders:
+        if order["id"] == order_id:
+            selected_order = order
+            break
     if not selected_order:
         print("Invalid order ID.")
         return
-#This prints the order's elements, so the user can choose which part should be updated
-    print("\nWhat would you like to update?")
+
+    print("What would you like to update?")
     print("1 - Customer name")
     print("2 - Customer address")
     print("3 - Customer phone")
     print("4 - Products ordered")
     print("5 - Quantity of products ordered")
-
     try:
         choice = int(input("Select option (1-5): "))
     except ValueError:
         print("Invalid input.")
         return
+    try:
+        match choice:
+            case 1:
+                new_value = input("Enter new customer name: ").title()
+                if not new_value:
+                    print("Customer name cannot be empty.")
+                    return
+                db.update_order_customer_name(conn, order_id, new_value)
+                print("Customer name updated successfully.")
 
-    with conn.cursor() as cursor:
+            case 2:
+                new_value = input("Enter new customer address: ").title()
+                if not new_value:
+                    print("Customer address cannot be empty.")
+                    return
+                db.update_order_customer_address(conn, order_id, new_value)
+                print("Customer address updated successfully.")
 
-        try:
-            match choice:
-                case 1:
-#Updating customer's name in the order
-                    new_value = input("Enter new customer name: ").title()
-                    cursor.execute("""
-                        UPDATE orders
-                        SET customer_name = %s
-                        WHERE order_id = %s
-                    """, (new_value, order_id))
-                case 2:
-#Updating customer's address in the order
-                    new_value = input("Enter new customer address: ").title()
-                    cursor.execute("""
-                        UPDATE orders
-                        SET customer_address = %s
-                        WHERE order_id = %s
-                    """, (new_value, order_id))
-#Updates customer's phone number
-                case 3:
-                    new_value = input("Enter new customer phone: ")
-                    cursor.execute("""
-                        UPDATE orders
-                        SET customer_phone = %s
-                        WHERE order_id = %s
-                    """, (new_value, order_id))
-                case 4:
-#Shows current products before choosing which to update
-                    print("\nCurrent products:")
-                    for p in selected_order["products"]:
-                        print(p)
+            case 3:
+                new_value = input("Enter new customer phone: ").strip()
+                if not new_value:
+                    print("Customer phone cannot be empty.")
+                    return
+                db.update_order_customer_phone(conn, order_id, new_value)
+                print("Customer phone updated successfully.")
 
-                    product_name = input("Enter product name to replace/add: ").title()
-#Finds matching ptofuct ID using product's name
-                    product_id = db.get_product_id_by_name(conn, product_name)
-                    if not product_id:
-                        print("Product not found.")
-                        return
+            case 4:
+                print("Available products:")
+                products = db.get_all_products(conn)
 
-                    try:
-                        quantity = int(input("Enter quantity: "))
-                    except ValueError:
-                        print("Invalid quantity.")
-                        return
+                if not products:
+                    print("No products available.")
+                    return
+                for index, product in enumerate(products, start=1):
+                    print(f"{index} - {product['product_name']} (Stock: {product['quantity']})")
+                try:
+                    chosen = int(input("Select product by number: "))
+                except ValueError:
+                    print("Invalid input.")
+                    return
+                if chosen < 1 or chosen > len(products):
+                    print("Invalid selection.")
+                    return
 
-#Check if product already exists in order
-                    cursor.execute("""
-                        SELECT quantity
-                        FROM order_items
-                        WHERE order_id = %s AND product_id = %s
-                    """, (order_id, product_id))
+                selected_product = products[chosen - 1]
+                product_id = selected_product["id"]
 
-                    existing = cursor.fetchone()
-#This let's the user update the quantity if 1 or more of this product
-#Is already on that order
-                    if existing:
-                        cursor.execute("""
-                            UPDATE order_items
-                            SET quantity = %s
-                            WHERE order_id = %s AND product_id = %s
-                        """, (quantity, order_id, product_id))
-                    else:
-#This creates a brand new order item, if there was none of said product there
-                        cursor.execute("""
-                            INSERT INTO order_items (order_id, product_id, quantity)
-                            VALUES (%s, %s, %s)
-                        """, (order_id, product_id, quantity))
-                case 5:
-                    print("\nCurrent products:")
-#Display all products in the selected order with numeric index
-                    product_map = []
+                try:
+                    quantity = int(input("Enter quantity: "))
+                except ValueError:
+                    print("Invalid quantity.")
+                    return
+                if quantity <= 0:
+                    print("Quantity must be greater than 0.")
+                    return
 
-                    for index, p in enumerate(selected_order["products"], start=1):
-                        print(f"{index}. {p}")
-                        product_map.append(p)
+                existing = db.order_item_exists(conn, order_id, product_id)
 
-                    user_input = input("Select product by number: ")
-#Get user's input and handle exception, in case the input is not numeric
-                    if not user_input.isdigit():
-                        print("Invalid input.")
-                        return
+                if existing:
+                    db.update_order_item_quantity(conn, order_id, product_id, quantity)
+                    print("Product quantity updated successfully.")
+                else:
+                    db.insert_order_item(conn, order_id, product_id, quantity)
+                    print("Product added to order successfully.")
 
-                    chosen = int(user_input)
-#This validates that selection is within the available product range
-                    if chosen < 1 or chosen > len(product_map):
-                        print("Invalid selection.")
-                        return
+            case 5:
+                print("Current products:")
+                products = db.get_all_products(conn)
+                product_map = []
 
-                    selected_product = product_map[chosen - 1]
-                    product_name = selected_product.split(" x")[0]
+                for index, product_string in enumerate(selected_order["products"], start=1):
+                    print(f"{index}. {product_string}")
+                    product_name = product_string.rsplit(" x", 1)[0]
 
-                    product_id = db.get_product_id_by_name(conn, product_name)
-#Safety check preventing app from breaking, in case product is not found
-                    if not product_id:
-                        print("Product not found.")
-                        return
+                    for product in products:
+                        if product["product_name"] == product_name:
+                            product_map.append(product)
+                            break
 
-                    new_qty_input = input("Enter new quantity: ")
+                user_input = input("Select product by number: ")
+                if not user_input.isdigit():
+                    print("Invalid input.")
+                    return
 
-                    if not new_qty_input.isdigit():
-                        print("Invalid input.")
-                        return
+                chosen = int(user_input)
+                if chosen < 1 or chosen > len(product_map):
+                    print("Invalid selection.")
+                    return
 
-                    new_qty = int(new_qty_input)
-#This input ensures the input is greater than 0.
-                    if new_qty <= 0:
-                        print("Quantity must be greater than 0.")
-                        return
+                selected_product = product_map[chosen - 1]
+                product_id = selected_product["id"]
+                new_qty_input = input("Enter new quantity: ")
 
-                    cursor.execute("""
-                        UPDATE order_items
-                        SET quantity = %s
-                        WHERE order_id = %s AND product_id = %s
-                    """, (new_qty, order_id, product_id))
+                if not new_qty_input.isdigit():
+                    print("Invalid input.")
+                    return
 
-                    if cursor.rowcount == 0:
-                        print("That product is not part of this order.")
-                        conn.rollback()
-                        return
-#This persists the user's input into the data table
-                    conn.commit()
-                    print("Order updated successfully.")
+                new_qty = int(new_qty_input)
+                if new_qty <= 0:
+                    print("Quantity must be greater than 0.")
+                    return
+                updated = db.update_order_item_quantity(
+                    conn,
+                    order_id,
+                    product_id,
+                    new_qty
+                )
+                if not updated:
+                    print("That product is not part of this order.")
+                    return
+                print("Order quantity updated successfully.")
 
-        except ValueError:
-            print("Invalid numeric input.")
-        except Exception as e:
-            conn.rollback()
-            print(f"Update failed: {e}")
-#This rollback is used to prevent partial updates of the database
+            case _:
+                print("Invalid choice.")
+    except Exception as e:
+        print(f"Update failed: {e}")
