@@ -65,7 +65,14 @@ def update_product_in_db(conn, product_id, name, price, quantity):
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "UPDATE products SET name=%s, price=%s, quantity=%s WHERE product_id=%s",
+                """
+                UPDATE products
+                SET
+                    product_name = %s,
+                    product_price = %s,
+                    quantity = %s
+                WHERE product_id = %s
+                """,
                 (name, price, quantity, product_id)
             )
             conn.commit()
@@ -75,7 +82,7 @@ def update_product_in_db(conn, product_id, name, price, quantity):
 
 
 def decrement_product_quantity(conn, product_id, amount):
-    # called when a product is added to an order - reduces stock in the DB straight away
+#This function decrements the quantity of the selected product directly in DB.
     try:
         with conn.cursor() as cur:
             cur.execute("""
@@ -88,12 +95,11 @@ def decrement_product_quantity(conn, product_id, amount):
                 product_id,
                 amount
             ))
-
             if cur.rowcount == 0:
                 raise Exception("Not enough stock available.")
-            
     except Exception as e:
         print(f"Error decrementing quantity: {e}")
+        raise
 
 def delete_product_in_db(conn, product_id):
     try:
@@ -248,7 +254,6 @@ def insert_order(conn,
                 status_id
             ))
             order_id = cur.fetchone()[0]
-            conn.commit()
             return order_id
     except Exception as e:
         print(f"Error creating order: {e}")
@@ -272,7 +277,6 @@ def insert_order_item(conn, order_id, product_id, quantity):
                 product_id,
                 quantity
             ))
-            conn.commit()
     except Exception as e:
         print(f"Error adding order item: {e}")
 
@@ -334,20 +338,127 @@ def update_order_status(conn, order_id, status_id):
     except Exception as e:
         print(f"Error updating order status: {e}")
 
-def get_product_id_by_name(conn, name):
+def update_order_customer_name(conn, order_id, customer_name):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE orders
+                SET customer_name = %s
+                WHERE order_id = %s
+            """, (customer_name, order_id))
+
+            conn.commit()
+
+    except Exception as e:
+        print(f"Error updating customer name: {e}")
+
+def update_order_customer_address(conn, order_id, customer_address):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE orders
+                SET customer_address = %s
+                WHERE order_id = %s
+            """, (customer_address, order_id))
+
+            conn.commit()
+
+    except Exception as e:
+        print(f"Error updating customer address: {e}")
+
+def update_order_customer_phone(conn, order_id, customer_phone):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE orders
+                SET customer_phone = %s
+                WHERE order_id = %s
+            """, (customer_phone, order_id))
+
+            conn.commit()
+
+    except Exception as e:
+        print(f"Error updating customer phone: {e}")
+
+def update_order_item_quantity(
+    conn,
+    order_id,
+    product_id,
+    quantity
+):
     try:
         with conn.cursor() as cur:
 
-#This function finds product_id using the product's name
-#It's only used to update the products inside an existing order
             cur.execute("""
-                SELECT product_id
-                FROM products
-                WHERE product_name = %s
-            """, (name,))
-            result = cur.fetchone()
-#Shows the ID only if it finds one, if it doesn't it returns nothing
-            return result[0] if result else None
+                UPDATE order_items
+                SET quantity = %s
+                WHERE order_id = %s
+                AND product_id = %s
+            """, (
+                quantity,
+                order_id,
+                product_id
+            ))
+
+            conn.commit()
+
+            return cur.rowcount > 0
+
     except Exception as e:
-        print(e)
+        print(f"Error updating order item quantity: {e}")
+        return False
+    
+def order_item_exists(conn, order_id, product_id):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT 1
+                FROM order_items
+                WHERE order_id = %s
+                AND product_id = %s
+            """, (
+                order_id,
+                product_id
+            ))
+            return cur.fetchone() is not None
+    except Exception as e:
+        print(f"Error checking order item: {e}")
+        return False
+    
+def create_complete_order(
+    conn,
+    customer_name,
+    customer_address,
+    customer_phone,
+    courier_id,
+    basket
+):
+    try:
+        order_id = insert_order(
+            conn,
+            customer_name,
+            customer_address,
+            customer_phone,
+            courier_id,
+            1
+        )
+        for item in basket:
+            insert_order_item(
+                conn,
+                order_id,
+                item["product_id"],
+                item["quantity"]
+            )
+            decrement_product_quantity(
+                conn,
+                item["product_id"],
+                item["quantity"]
+            )
+        conn.commit()
+        return order_id
+
+    except Exception as e:
+        conn.rollback()
+        print(f"Error creating complete order: {e}")
+
         return None
