@@ -36,7 +36,7 @@ def test_get_all_products_returns_correct_dicts():
     # verify the exact SQL string that was passed to execute()
     # if someone changes the query in db.py this test will catch it
     mock_cursor.execute.assert_called_once_with(
-        "SELECT product_id, name, price, quantity FROM products"
+        "\n                SELECT product_id, name, price, quantity\n                FROM products\n            "
     )
 
     # verify the raw tuples were correctly mapped to dicts with the right keys
