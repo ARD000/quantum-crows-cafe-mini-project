@@ -11,25 +11,9 @@ from unittest.mock import MagicMock
 import db
 
 
-# --- How the cursor mock works ---
-# db.py opens cursors like this:
-#
-#   with conn.cursor() as cur:
-#       cur.execute(...)
-#
-# that "with ... as cur" is a context manager — it needs manual setup with MagicMock
-# because "cur" isn't directly what conn.cursor() returns, it's what __enter__() returns
-# so i have to reach all the way down the chain to get the right object:
-#
-#   mock_conn.cursor.return_value            → what cursor() returns when called
-#   mock_conn.cursor.return_value.__enter__  → the __enter__ method on that object
-#   ....__enter__.return_value               → what __enter__() returns — this is "cur"
-#
-# i set it up like this so both this test and db.py are pointing at the same mock object:
-#   mock_cursor = mock_conn.cursor.return_value.__enter__.return_value
-#
-# once that's done, mock_cursor behaves like a real cursor — i can set fetchall.return_value
-# on it and assert what execute() was called with
+# db.py uses "with conn.cursor() as cur" — a context manager.
+# mock_conn.cursor.return_value.__enter__.return_value gives us the mock "cur" inside that block,
+# so we can control what fetchall() returns and assert what execute() was called with.
 
 
 # --- get_all_products ---
