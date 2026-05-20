@@ -127,7 +127,7 @@ def test_get_new_courier_name_changed(mocker):
     mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
     conn = MagicMock()
     result = couriers.get_new_courier_name(conn, "Alice", "1")
-    assert result == "charlie"
+    assert result == "Charlie"
  
  
 def test_get_new_courier_name_duplicate_then_keep(mocker):
