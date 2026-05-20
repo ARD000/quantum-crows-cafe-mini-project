@@ -1,21 +1,149 @@
 import sys
 import os
 
-# os.path.dirname(__file__) gets the folder this test file lives in (tests/)
-# os.path.join(..., '..', 'source') navigates up one level then into source/
-# sys.path.insert(0, ...) tells Python to look there when resolving imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'source'))
 
+from unittest.mock import MagicMock
 import couriers
 
+FAKE_COURIERS = [
+    {"id": 1, "name": "Alice", "phone": "07000111222"},
+    {"id": 2, "name": "Bob",   "phone": "07999888777"},
+]
 
-def test_next_id_empty_list():
-    # when there are no couriers, the first id should be 1
-    assert couriers.next_id([]) == 1
+
+# --- view_couriers ---
+
+def test_view_couriers_empty(mocker, capsys):
+    mocker.patch('couriers.db.get_all_couriers', return_value=[])
+    conn = MagicMock()
+    couriers.view_couriers(conn)
+    output = capsys.readouterr().out
+    assert "No couriers available!" in output
 
 
-def test_next_id_returns_max_plus_one():
-    # should return one higher than the highest existing id
-    items = [{"id": 1}, {"id": 3}, {"id": 2}]
-    assert couriers.next_id(items) == 4
-    
+def test_view_couriers_shows_couriers(mocker, capsys):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    conn = MagicMock()
+    couriers.view_couriers(conn)
+    output = capsys.readouterr().out
+    assert "Alice" in output
+    assert "07000111222" in output
+    assert "Bob" in output
+    assert "No couriers available!" not in output
+
+
+# --- add_couriers ---
+
+def test_add_couriers_duplicate(mocker, capsys):
+    mocker.patch('builtins.input', side_effect=["Alice", "07000111222"])
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mock_insert = mocker.patch('couriers.db.insert_courier')
+    conn = MagicMock()
+    couriers.add_couriers(conn)
+    output = capsys.readouterr().out
+    assert "This courier already exists!" in output
+    mock_insert.assert_not_called()
+
+
+def test_add_couriers_success(mocker):
+    mocker.patch('builtins.input', side_effect=["Charlie", "07111222333"])
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mock_insert = mocker.patch('couriers.db.insert_courier')
+    conn = MagicMock()
+    couriers.add_couriers(conn)
+    mock_insert.assert_called_once_with(conn, "Charlie", "07111222333")
+
+
+# --- select_courier ---
+
+def test_select_courier_found(mocker):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mocker.patch('builtins.input', return_value="1")
+    conn = MagicMock()
+    result = couriers.select_courier(conn)
+    assert result == {"id": 1, "name": "Alice", "phone": "07000111222"}
+
+
+def test_select_courier_not_found(mocker, capsys):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mocker.patch('builtins.input', return_value="99")
+    conn = MagicMock()
+    result = couriers.select_courier(conn)
+    output = capsys.readouterr().out
+    assert result is None
+    assert "Courier not found." in output
+
+
+# --- delete_courier ---
+
+def test_delete_courier_confirmed(mocker):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mocker.patch('builtins.input', side_effect=["1", "y"])
+    mock_delete = mocker.patch('couriers.db.delete_courier_in_db')
+    conn = MagicMock()
+    couriers.delete_courier(conn)
+    mock_delete.assert_called_once_with(conn, 1)
+
+
+def test_delete_courier_cancelled(mocker, capsys):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mocker.patch('builtins.input', side_effect=["1", "n"])
+    mock_delete = mocker.patch('couriers.db.delete_courier_in_db')
+    conn = MagicMock()
+    couriers.delete_courier(conn)
+    output = capsys.readouterr().out
+    assert "Delete cancelled." in output
+    mock_delete.assert_not_called()
+
+
+def test_delete_courier_not_found(mocker):
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    mocker.patch('builtins.input', return_value="99")
+    mock_delete = mocker.patch('couriers.db.delete_courier_in_db')
+    conn = MagicMock()
+    couriers.delete_courier(conn)
+    mock_delete.assert_not_called()
+
+
+# --- get_new_courier_name ---
+
+def test_get_new_courier_name_keep_current(mocker):
+    mocker.patch('builtins.input', return_value="n")
+    conn = MagicMock()
+    result = couriers.get_new_courier_name(conn, "Alice", "1")
+    assert result == "Alice"
+
+
+def test_get_new_courier_name_changed(mocker):
+    mocker.patch('builtins.input', side_effect=["y", "Charlie"])
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    conn = MagicMock()
+    result = couriers.get_new_courier_name(conn, "Alice", "1")
+    assert result == "Charlie"
+
+
+def test_get_new_courier_name_duplicate_then_keep(mocker):
+    # "Bob" is already taken by courier id 2, so user gives up and keeps "Alice"
+    mocker.patch('builtins.input', side_effect=["y", "Bob", "n"])
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    conn = MagicMock()
+    result = couriers.get_new_courier_name(conn, "Alice", "1")
+    assert result == "Alice"
+
+
+# --- get_new_courier_phone ---
+
+def test_get_new_courier_phone_keep_current(mocker):
+    mocker.patch('builtins.input', return_value="n")
+    conn = MagicMock()
+    result = couriers.get_new_courier_phone(conn, "07000111222", "1")
+    assert result == "07000111222"
+
+
+def test_get_new_courier_phone_changed(mocker):
+    mocker.patch('builtins.input', side_effect=["y", "07111222333"])
+    mocker.patch('couriers.db.get_all_couriers', return_value=FAKE_COURIERS)
+    conn = MagicMock()
+    result = couriers.get_new_courier_phone(conn, "07000111222", "1")
+    assert result == "07111222333"

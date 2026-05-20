@@ -11,8 +11,12 @@ def main_menu():
     print("0: Exit App")
     print("1: Products Menu")
     print("2: Orders Menu")
-    print("3: Couriers Menu") #Added couriers Menu option
-    return int(input("Enter your choice: "))
+    print("3: Couriers Menu")
+    try:
+        return int(input("Enter your choice: "))
+    except ValueError:
+        print("Invalid input. Please enter a number.")
+        return -1
 
 #Welcome message
 print("Welcome to your cafe")
@@ -58,7 +62,6 @@ while (menu_choice != 0):
             orders.order_menu(conn)
         case 3:
             couriers.couriers_menu(conn)
-            print("Couriers Menu")
         case _:                                             
             print("Invalid menu choice")
 

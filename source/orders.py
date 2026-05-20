@@ -79,6 +79,11 @@ def _select_product_with_stock(conn):
 
 
 def add_order(conn):
+    couriers_list = db.get_all_couriers(conn)
+    if not couriers_list:
+        print("No couriers available.")
+        return
+
     customer_name = input(
         "Enter customer name here: "
     ).title()
@@ -88,10 +93,6 @@ def add_order(conn):
     customer_phone = input(
         "Enter customer phone number here: "
     )
-    couriers_list = db.get_all_couriers(conn)
-    if not couriers_list:
-        print("No couriers available.")
-        return
     for courier in couriers_list:
         print(
             f"{courier['id']} - "
@@ -363,14 +364,21 @@ def update_existing_order(conn):
                 if quantity <= 0:
                     print("Quantity must be greater than 0.")
                     return
+                if quantity > selected_product["quantity"]:
+                    print(f"Only {selected_product['quantity']} in stock.")
+                    return
 
                 existing = db.order_item_exists(conn, order_id, product_id)
 
                 if existing:
                     db.update_order_item_quantity(conn, order_id, product_id, quantity)
+                    db.decrement_product_quantity(conn, product_id, quantity)
+                    conn.commit()
                     print("Product quantity updated successfully.")
                 else:
                     db.insert_order_item(conn, order_id, product_id, quantity)
+                    db.decrement_product_quantity(conn, product_id, quantity)
+                    conn.commit()
                     print("Product added to order successfully.")
 
             case 5:
@@ -408,6 +416,9 @@ def update_existing_order(conn):
                 if new_qty <= 0:
                     print("Quantity must be greater than 0.")
                     return
+                if new_qty > selected_product["quantity"]:
+                    print(f"Only {selected_product['quantity']} in stock.")
+                    return
                 updated = db.update_order_item_quantity(
                     conn,
                     order_id,
@@ -417,6 +428,8 @@ def update_existing_order(conn):
                 if not updated:
                     print("That product is not part of this order.")
                     return
+                db.decrement_product_quantity(conn, product_id, new_qty)
+                conn.commit()
                 print("Order quantity updated successfully.")
 
             case _:

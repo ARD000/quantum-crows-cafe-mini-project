@@ -11,7 +11,11 @@ def couriers_menu(conn):
         print("3 - Update Courier")
         print("4 - Delete Courier")
 
-        menu_choice = int(input("Enter choice: "))
+        try:
+            menu_choice = int(input("Enter choice: "))
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+            continue
 
         match menu_choice:
             case 0:
@@ -39,14 +43,15 @@ def view_couriers(conn):
     for courier in couriers:
         print(f"ID: {courier['id']} Name: {courier['name']} Phone {courier['phone']}")
 
-def next_id(items):
-    if not items:
-        return 1
-
-    ids = []
-    for item in items:
-        ids.append(item["id"])
-    return max(ids) + 1
+# No longer used — the database auto-generates IDs on every INSERT.
+# Kept here for reference from when IDs were managed manually using CSV files.
+# def next_id(items):
+#     if not items:
+#         return 1
+#     ids = []
+#     for item in items:
+#         ids.append(item["id"])
+#     return max(ids) + 1
 
 def add_couriers(conn):
 
@@ -62,12 +67,6 @@ def add_couriers(conn):
 
     db.insert_courier(conn, courier_name, courier_phone)
     print(f"{courier_name} has been added to the list.")
-
-    def find_courier_by_id(couriers, courier_id):
-        for c in couriers:
-            if c["id"] == courier_id:
-                return c
-        return None
 
 def update_couriers(conn):
     
@@ -93,18 +92,6 @@ def select_courier(conn):
     print("Courier not found.")
     return None    
     
-def update_product(conn):
-    courier = select_courier(conn)
-    if not courier:
-        return
-
-    courier_id = str(courier['id'])
-    new_name = get_new_courier_name(conn, courier['name'], courier_id)
-    new_phone = get_new_courier_phone(conn, courier['phone'], courier_id)
-    
-    db.update_courier_in_db(conn, courier_id, new_name, new_phone)
-
-
 def delete_courier(conn):
     
     courier = select_courier(conn)
@@ -130,7 +117,7 @@ def get_new_courier_name(conn, current_name, courier_id):
         name_choice = input("Do you want to change the name? y/n ").lower()
         match name_choice:
             case "y":
-                new_name = input("Enter new courier name: ").strip().lower()
+                new_name = input("Enter new courier name: ").strip()
                 if not new_name:
                     print("Name cannot be empty.")
                 else:
@@ -154,7 +141,7 @@ def get_new_courier_phone(conn, current_phone, courier_id):
         phone_choice = input("Do you want to change the phone number? y/n ").lower()
         match phone_choice:
             case "y":
-                new_phone = input("Enter new courier phone: ").strip().lower()
+                new_phone = input("Enter new courier phone: ").strip()
                 if not new_phone:
                     print("Phone cannot be empty.")
                 else:
@@ -165,7 +152,7 @@ def get_new_courier_phone(conn, current_phone, courier_id):
                             phone_taken = True
                             break
                     if phone_taken:
-                        print("A courier with this name already exists.")
+                        print("A courier with this phone number already exists.")
                     else:
                         return new_phone
             case "n":
