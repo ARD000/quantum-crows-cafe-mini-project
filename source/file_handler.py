@@ -22,52 +22,53 @@ import csv
 #     return products
 
 # #Save onto products.csv file
-# def save_product_file(filename, product_list): 
-#     try:
-#         with open(filename, "w", newline="") as file:
-#             fieldnames = ['id', 'name', 'price']
-#             writer = csv.DictWriter(file, fieldnames=fieldnames)
+def save_product_file(filename, product_list): 
+        try:
+            with open(filename, "w", newline="") as file:
+                fieldnames = ['id', 'name', 'price', 'quantity']
+                writer = csv.DictWriter(file, fieldnames=fieldnames)
 
-#             writer.writeheader()
-#             writer.writerows(product_list)
+                writer.writeheader()
+                writer.writerows(product_list)
 
-#     except Exception as e:
-#             print(f"Error saving file: {e}")
+        except Exception as e:
+                print(f"Error saving file: {e}")
 
 
 #Load orders file
-def open_order_file(filename):
-    order_list = []
-    try:
-        with open(filename, "r", newline='') as file:
-            reader=csv.DictReader(file)
-            for row in reader:
-                order_list.append(row)
-            
-    except FileNotFoundError as fnfe:
-        print(f"File not found {fnfe}")
+#def open_order_file(filename):
+#    order_list = []
+#    try:
+#        with open(filename, "r", newline='') as file:
+#            reader=csv.DictReader(file)
+#            for row in reader:
+#                order_list.append(row)
+#            
+#    except FileNotFoundError as fnfe:
+#        print(f"File not found {fnfe}")
 
-    return order_list
+#    return order_list
 
 #Save order file
 def save_order_file(filename, order_list):
-    try:
-        with open(filename, "w", newline='') as file:
-            fieldnames = [
-                    "customer_name",
-                    "customer_address",
-                    "customer_phone",
-                    "products",
-                    "courier",
-                    "status"
-            ]
+        try:
+            with open(filename, "w", newline='') as file:
+                fieldnames = [
+                        "id",
+                        "customer_name",
+                        "customer_address",
+                        "customer_phone",
+                        "products",
+                        "courier",
+                        "status"
+                ]
 
-            writer=csv.DictWriter(file, fieldnames=fieldnames)
-            writer.writeheader()
-            writer.writerows(order_list)
+                writer=csv.DictWriter(file, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(order_list)
 
-    except FileNotFoundError as fnfe:
-        print(f"File not found {fnfe}")
+        except FileNotFoundError as fnfe:
+            print(f"File not found {fnfe}")
         
                 
 #Load couriers file
@@ -85,12 +86,12 @@ def save_order_file(filename, order_list):
 #     return courier_list
     
 # #Save couriers file
-# def save_couriers_file(filename, couriers):
-#     try:
-#         with open(filename, "w", newline="") as file:
-#             fieldnames = ["id", "name", "phone"]
-#             writer = csv.DictWriter(file, fieldnames=fieldnames)
-#             writer.writeheader()
-#             writer.writerows(couriers)
-#     except OSError as e:
-#         print(f"Couldn't save couriers: {e}")
+def save_couriers_file(filename, couriers):
+        try:
+            with open(filename, "w", newline="") as file:
+                fieldnames = ["id", "name", "phone"]
+                writer = csv.DictWriter(file, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(couriers)
+        except OSError as e:
+            print(f"Couldn't save couriers: {e}")
