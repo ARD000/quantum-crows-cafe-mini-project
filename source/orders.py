@@ -52,7 +52,7 @@ def _select_product_with_stock(conn):
         return None, None
 
     for index, product in enumerate(available):
-        print(f"{index + 1} - {product['product_name']} | £{product['product_price']:.2f}")
+        print(f"{index + 1} - {product['name']} | £{product['price']:.2f}")
 
     while True:
         try:
@@ -66,7 +66,7 @@ def _select_product_with_stock(conn):
 
     while True:
         try:
-            qty = int(input(f"How many {product['product_name']}? (In stock: {product['quantity']}): "))
+            qty = int(input(f"How many {product['name']}? (In stock: {product['quantity']}): "))
             if qty <= 0:
                 print("Quantity must be at least 1.")
             elif qty > product['quantity']:
@@ -342,7 +342,7 @@ def update_existing_order(conn):
                     print("No products available.")
                     return
                 for index, product in enumerate(products, start=1):
-                    print(f"{index} - {product['product_name']} (Stock: {product['quantity']})")
+                    print(f"{index} - {product['name']} (Stock: {product['quantity']})")
                 try:
                     chosen = int(input("Select product by number: "))
                 except ValueError:
@@ -381,9 +381,8 @@ def update_existing_order(conn):
                 for index, product_string in enumerate(selected_order["products"], start=1):
                     print(f"{index}. {product_string}")
                     product_name = product_string.rsplit(" x", 1)[0]
-
                     for product in products:
-                        if product["product_name"] == product_name:
+                        if product["name"] == product_name:
                             product_map.append(product)
                             break
 

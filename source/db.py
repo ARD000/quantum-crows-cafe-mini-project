@@ -52,7 +52,7 @@ def insert_product(conn, name, price, quantity):
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO products (product_name, product_price, quantity) VALUES (%s, %s, %s)",
+                "INSERT INTO products (name, price, quantity) VALUES (%s, %s, %s)",
                 (name, price, quantity)
             )
             conn.commit()
@@ -68,8 +68,8 @@ def update_product_in_db(conn, product_id, name, price, quantity):
                 """
                 UPDATE products
                 SET
-                    product_name = %s,
-                    product_price = %s,
+                    name = %s,
+                    price = %s,
                     quantity = %s
                 WHERE product_id = %s
                 """,
@@ -173,7 +173,7 @@ def get_all_orders(conn):
                     o.customer_phone,
                     c.name AS courier_name,
                     os.status_name,
-                    p.product_name AS product_name,
+                    p.name AS product_name,
                     oi.quantity
 
                 FROM orders o
@@ -261,8 +261,6 @@ def insert_order(conn,
 def insert_order_item(conn, order_id, product_id, quantity):
     try:
         with conn.cursor() as cur:
-
-#Links a product to an order, stores how many products were ordered in quantity
             cur.execute("""
                 INSERT INTO order_items
                 (
